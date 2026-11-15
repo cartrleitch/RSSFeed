@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17
+    container_name: rssfeed-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rssfeed
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: rssfeed
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rssfeed -d rssfeed"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: .
+      dockerfile: RSSFeed.Server/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: ${DefaultConnection}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
