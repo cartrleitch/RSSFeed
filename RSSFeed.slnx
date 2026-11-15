@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="rssfeed.client/rssfeed.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="RSSFeed.Server/RSSFeed.Server.csproj" />
+</Solution>
