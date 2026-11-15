@@ -25,7 +25,7 @@ jobs:
           file: RSSFeed.Server/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.cartrleitch }}/rssfeed:latest
-            ghcr.io/${{ github.cartrleitch }}/rssfeed:${{ github.sha }}
+            ghcr.io/cartrleitch/rssfeed:latest
+            ghcr.io/cartrleitch/rssfeed:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
