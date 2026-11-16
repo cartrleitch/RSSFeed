@@ -1,4 +1,4 @@
-export default interface Feed {
+export default interface IFeed {
   id: number;
   feedGuid: string;
   title: string;

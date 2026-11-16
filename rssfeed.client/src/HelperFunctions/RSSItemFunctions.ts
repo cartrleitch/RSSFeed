@@ -1,10 +1,11 @@
 import { apiFetch } from "./Api.ts";
+import { useCallback } from "react";
 import type RSSItem from "../Interfaces/RSSItemInterface.ts";
 
-export default async function useRSSItemFunctions() {
-  async function getRSSItems() {
+export default function useRSSItemFunctions() {
+  const getRSSItems = useCallback(async () => {
     try {
-      const response = await apiFetch(`/api/RSSItem`);
+      const response = await apiFetch(`/api/rssitems`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -12,10 +13,11 @@ export default async function useRSSItemFunctions() {
     } catch (error) {
       console.error("Error fetching feeds:", error);
     }
-  }
-  async function getRSSItemById(id: string) {
+  }, []);
+
+  const getRSSItemById = useCallback(async (id: string) => {
     try {
-      const response = await apiFetch(`/api/RSSItem/${id}`);
+      const response = await apiFetch(`/api/rssitems/${id}`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -23,10 +25,11 @@ export default async function useRSSItemFunctions() {
     } catch (error) {
       console.error("Error fetching feeds:", error);
     }
-  }
+  }, []);
+
   async function createRSSItem(rssItem: RSSItem) {
     try {
-      const response = await apiFetch(`/api/RSSItem`, {
+      const response = await apiFetch(`/api/rssitems`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -41,9 +44,10 @@ export default async function useRSSItemFunctions() {
       console.error("Error fetching feeds:", error);
     }
   }
+
   async function deleteRSSItem(id: string) {
     try {
-      const response = await apiFetch(`/api/RSSItem/${id}`, {
+      const response = await apiFetch(`/api/rssitems/${id}`, {
         method: "DELETE",
       });
       if (!response.ok) {

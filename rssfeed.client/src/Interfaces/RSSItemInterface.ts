@@ -1,4 +1,4 @@
-export default interface RSSItem {
+export default interface IRSSItem {
   id: number;
   feedGuid: string;
   title: string;

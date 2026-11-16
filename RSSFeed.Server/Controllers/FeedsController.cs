@@ -16,14 +16,14 @@ public class FeedsController : ControllerBase
         _feedRefresher = feedRefresher;
     }
 
-    // GET: api/Feed
+    // GET: api/feeds
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Feed>>> GetFeed()
     {
         return await _context.Feeds.ToListAsync();
     }
 
-    // GET: api/Feed/5
+    // GET: api/feeds/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Feed>> GetFeed(int id)
     {
@@ -37,8 +37,8 @@ public class FeedsController : ControllerBase
         return feed;
     }
 
-    // GET: api/Feed/5
-    [HttpGet("{id}/RSSItems")]
+    // GET: api/feeds/5/rssitems
+    [HttpGet("{id}/rssitems")]
     public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItemsByFeedId(int id)
     {
         var rssItems = await _context.RSSItems
@@ -51,7 +51,7 @@ public class FeedsController : ControllerBase
         }
         return rssItems;
     }
-    // PUT: api/Feed/5
+    // PUT: api/feeds/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
     public async Task<IActionResult> PutFeed(int? id, Feed feed)
@@ -82,7 +82,7 @@ public class FeedsController : ControllerBase
         return NoContent();
     }
 
-    // POST: api/Feed
+    // POST: api/feeds
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
     public async Task<ActionResult<Feed>> PostFeed(Feed feed)
@@ -93,7 +93,7 @@ public class FeedsController : ControllerBase
         return CreatedAtAction("GetFeed", new { id = feed.Id }, feed);
     }
 
-    // POST: api/Feed/{id}/refresh
+    // POST: api/feeds/{id}/refresh
     [HttpPost("{id}/refresh")]
     public async Task<ActionResult<Feed>> RefreshFeed(int id)
     {
@@ -108,7 +108,7 @@ public class FeedsController : ControllerBase
         return Ok(feed);
     }
 
-    // DELETE: api/Feed/5
+    // DELETE: api/feeds/5
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteFeed(int? id)
     {

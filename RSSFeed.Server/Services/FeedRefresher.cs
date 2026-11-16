@@ -34,7 +34,7 @@ namespace RSSFeed.Server.Services
                     Link = item.Links.FirstOrDefault()?.Uri.ToString() ?? string.Empty,
                     Author = item.Authors.FirstOrDefault()?.Name,
                     Description = GetDescription(item),
-                    ThumbnailURL = GetThumbnailUrl(item),
+                    ThumbnailUrl = GetThumbnailUrl(item),
                     PubDate = item.PublishDate.UtcDateTime,
                     FeedGuid = item.Id ?? item.Links.FirstOrDefault()?.Uri.ToString() ?? string.Empty
                 }).Where(i => !existingGuids.Contains(i.FeedGuid))

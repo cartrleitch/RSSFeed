@@ -86,7 +86,7 @@ namespace RSSFeed.Server.Migrations
                     b.Property<DateTime>("PubDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ThumbnailURL")
+                    b.Property<string>("ThumbnailUrl")
                         .HasColumnType("text");
 
                     b.Property<string>("Title")

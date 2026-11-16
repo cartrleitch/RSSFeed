@@ -1,10 +1,11 @@
-﻿import "./App.css";
+﻿import RSSItemGrid from "./Components/RSSItemGrid/RSSItemGrid";
+import "./App.css";
 
 export default function App() {
   return (
     <div>
-      <h1 id="tableLabel">Test</h1>
-      <p>Test</p>
+      <h1 id="tableLabel">RSS Feed</h1>
+          <RSSItemGrid />
     </div>
   );
 }

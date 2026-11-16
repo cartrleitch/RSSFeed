@@ -1,5 +1,5 @@
 @host = http://localhost:8080
-@itemId = 1
+@itemId = 2
 
 ### List feeds
 GET {{host}}/api/feeds

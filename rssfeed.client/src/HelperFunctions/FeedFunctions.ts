@@ -1,10 +1,10 @@
 import { apiFetch } from "./Api.ts";
-import type Feed from "../Interfaces/FeedInterface.ts";
-// const API_URL = import.meta.env.API_URL
+import { useCallback } from "react";
+import type IFeed from "../Interfaces/FeedInterface.ts";
 export default function useFeedFunctions() {
-  async function getFeeds() {
+  const getFeeds = useCallback(async () => {
     try {
-      const response = await apiFetch(`/api/Feed`);
+      const response = await apiFetch(`/api/feeds`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -12,11 +12,11 @@ export default function useFeedFunctions() {
     } catch (error) {
       console.error("Error fetching feeds:", error);
     }
-  }
+  }, []);
 
-  async function getFeedById(id: string) {
+  const getFeedById = useCallback(async (id: string) => {
     try {
-      const response = await apiFetch(`/api/Feed/${id}`);
+      const response = await apiFetch(`/api/feeds/${id}`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -24,11 +24,11 @@ export default function useFeedFunctions() {
     } catch (error) {
       console.error(`Error fetching feed with id ${id}:`, error);
     }
-  }
+  }, []);
 
-  async function getFeedItems(id: string) {
+  const getFeedItems = useCallback(async (id: string) => {
     try {
-      const response = await apiFetch(`/api/Feed/${id}/RSSItems`);
+      const response = await apiFetch(`/api/feeds/${id}/rssitems`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -36,11 +36,11 @@ export default function useFeedFunctions() {
     } catch (error) {
       console.error(`Error fetching feed with id ${id}:`, error);
     }
-  }
+  }, []);
 
   async function refreshFeed(id: string) {
     try {
-      const response = await apiFetch(`/api/Feed/${id}/refresh`, {
+      const response = await apiFetch(`/api/feeds/${id}/refresh`, {
         method: "POST",
       });
       if (!response.ok) {
@@ -52,9 +52,9 @@ export default function useFeedFunctions() {
     }
   }
 
-  async function createFeed(feed: Feed) {
+  async function createFeed(feed: IFeed) {
     try {
-      const response = await apiFetch(`/api/Feed`, {
+      const response = await apiFetch(`/api/feeds`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -72,7 +72,7 @@ export default function useFeedFunctions() {
 
   async function deleteFeed(id: string) {
     try {
-      const response = await apiFetch(`/api/Feed/${id}`, {
+      const response = await apiFetch(`/api/feeds/${id}`, {
         method: "DELETE",
       });
       if (!response.ok) {
