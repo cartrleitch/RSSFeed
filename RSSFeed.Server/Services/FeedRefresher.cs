@@ -78,6 +78,7 @@ namespace RSSFeed.Server.Services
             {
                 return content.Text;
             }
+            // Check for media:group/media:description element in the item extensions
             var group = item.ElementExtensions
                 .Where(e => e.OuterName == "group" && e.OuterNamespace == MediaNamespace.NamespaceName)
                 .Select(e => e.GetObject<XElement>())
@@ -88,11 +89,13 @@ namespace RSSFeed.Server.Services
 
         private static string? GetThumbnailUrl(SyndicationItem item)
         {
+            // Check for media:thumbnail or media:group/media:thumbnail elements in the item extensions
             var extensions = item.ElementExtensions
                 .Where(e => e.OuterNamespace == MediaNamespace.NamespaceName)
                 .Select(e => e.GetObject<XElement>())
                 .ToList();
 
+            // Look for media:thumbnail or media:group/media:thumbnail elements
             var thumbnail = extensions.FirstOrDefault(e => e.Name == MediaNamespace + "thumbnail")
                 ?? extensions.FirstOrDefault(e => e.Name == MediaNamespace + "group")
                     ?.Element(MediaNamespace + "thumbnail");

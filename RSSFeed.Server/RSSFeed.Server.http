@@ -15,6 +15,17 @@ Content-Type: application/json
   "lastFetched": "2026-11-15T00:00:00Z",
   "lastUpdated": "2026-11-15T00:00:00Z"
 }
+### Add a feed (Feed requires Title and Link)
+POST {{host}}/api/feeds
+Content-Type: application/json
+
+{
+  "title": "Wendigoon",
+  "link": "https://www.youtube.com/feeds/videos.xml?channel_id=UC3cpN6gcJQqcCM6mxRUo_dA",
+  "dateAdded": "2026-11-15T00:00:00Z",
+  "lastFetched": "2026-11-15T00:00:00Z",
+  "lastUpdated": "2026-11-15T00:00:00Z"
+}
 
 ### Test feed refresh (Feed requires Title and Link)
 POST {{host}}/api/feeds/{{itemId}}/refresh
