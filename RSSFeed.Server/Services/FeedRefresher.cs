@@ -34,7 +34,6 @@ namespace RSSFeed.Server.Services
                 feed.Description = channel.Description ?? feed.Description;
                 feed.ImageUrl = channel.ImageUrl ?? feed.ImageUrl;
                 uploads = channel.UploadsPlaylistId;
-
             }
             else
             {

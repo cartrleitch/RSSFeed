@@ -69,7 +69,7 @@ export default function NavBar({
           );
         })}
       </ul>
-      <div className="nav-heading">Saved</div>
+      <div className="nav-heading">Groups</div>
     </nav>
   );
 }
