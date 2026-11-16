@@ -2,7 +2,7 @@
 {
     public class FeedRefreshWorker(IServiceScopeFactory scopeFactory, ILogger<FeedRefreshWorker> logger) : BackgroundService
     {
-        private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(10);
+        private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(30);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken) { 
             using var timer = new PeriodicTimer(RefreshInterval);

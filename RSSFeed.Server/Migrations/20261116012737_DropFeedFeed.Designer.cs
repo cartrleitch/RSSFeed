@@ -12,8 +12,8 @@ using RSSFeed.Server.Data;
 namespace RSSFeed.Server.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261116000345_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261116012737_DropFeedFeed")]
+    partial class DropFeedFeed
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -69,6 +69,9 @@ namespace RSSFeed.Server.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Author")
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
@@ -86,6 +89,9 @@ namespace RSSFeed.Server.Migrations
                     b.Property<DateTime>("PubDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ThumbnailURL")
+                        .HasColumnType("text");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
@@ -96,17 +102,6 @@ namespace RSSFeed.Server.Migrations
                         .IsUnique();
 
                     b.ToTable("RSSItems");
-                });
-
-            modelBuilder.Entity("RSSFeed.Server.Models.RSSItem", b =>
-                {
-                    b.HasOne("RSSFeed.Server.Models.Feed", "Feed")
-                        .WithMany()
-                        .HasForeignKey("FeedId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Feed");
                 });
 #pragma warning restore 612, 618
         }

@@ -39,8 +39,10 @@ namespace RSSFeed.Server.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     FeedGuid = table.Column<string>(type: "text", nullable: false),
                     Title = table.Column<string>(type: "text", nullable: false),
+                    Author = table.Column<string>(type: "text", nullable: true),
                     Link = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: true),
+                    ThumbnailURL = table.Column<string>(type: "text", nullable: true),
                     FeedId = table.Column<int>(type: "integer", nullable: false),
                     PubDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },

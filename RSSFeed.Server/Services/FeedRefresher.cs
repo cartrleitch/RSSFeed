@@ -32,9 +32,10 @@ namespace RSSFeed.Server.Services
                     FeedId = feed.Id,
                     Title = item.Title.Text,
                     Link = item.Links.FirstOrDefault()?.Uri.ToString() ?? string.Empty,
+                    Author = item.Authors.FirstOrDefault()?.Name,
                     Description = GetDescription(item),
+                    ThumbnailURL = GetThumbnailUrl(item),
                     PubDate = item.PublishDate.UtcDateTime,
-                    Feed = feed,
                     FeedGuid = item.Id ?? item.Links.FirstOrDefault()?.Uri.ToString() ?? string.Empty
                 }).Where(i => !existingGuids.Contains(i.FeedGuid))
                 .DistinctBy(i => i.FeedGuid)
@@ -83,6 +84,28 @@ namespace RSSFeed.Server.Services
                 .FirstOrDefault();
 
             return group?.Element(MediaNamespace + "description")?.Value;
+        }
+
+        private static string? GetThumbnailUrl(SyndicationItem item)
+        {
+            var extensions = item.ElementExtensions
+                .Where(e => e.OuterNamespace == MediaNamespace.NamespaceName)
+                .Select(e => e.GetObject<XElement>())
+                .ToList();
+
+            var thumbnail = extensions.FirstOrDefault(e => e.Name == MediaNamespace + "thumbnail")
+                ?? extensions.FirstOrDefault(e => e.Name == MediaNamespace + "group")
+                    ?.Element(MediaNamespace + "thumbnail");
+
+            if (thumbnail?.Attribute("url")?.Value is { Length: > 0 } url)
+            {
+                return url;
+            }
+
+            return item.Links
+                .FirstOrDefault(link => link.RelationshipType == "enclosure" && link.MediaType?
+                .StartsWith("image/") == true)?.Uri
+                .ToString();
         }
 
     }
