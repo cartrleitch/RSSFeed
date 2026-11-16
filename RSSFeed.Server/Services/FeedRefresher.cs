@@ -1,9 +1,5 @@
-﻿using System;
-using System.Linq;
-using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Xml.Linq;
+﻿using System.ServiceModel.Syndication;
+using System.Xml;
 using RSSFeed.Server.Data;
 using RSSFeed.Server.Models;
 
@@ -20,16 +16,17 @@ namespace RSSFeed.Server.Services
             response.EnsureSuccessStatusCode();
 
             await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            XDocument doc = await XDocument.LoadAsync(stream, LoadOptions.None, cancellationToken);
+            var reader = XmlReader.Create(stream, new XmlReaderSettings { Async = true });
+            var syndicationFeed = SyndicationFeed.Load(reader);
 
-            var items = doc.Descendants("item")
+            var items = syndicationFeed.Items
                 .Select(item => new RSSItem
                 {
-                    Title = item.Element("title")?.Value ?? string.Empty,
-                    Link = item.Element("link")?.Value ?? string.Empty,
-                    Description = item.Element("description")?.Value,
-                    PubDate = DateTime.TryParse(item.Element("pubDate")?.Value, out var pubDate) ? pubDate : DateTime.MinValue,
-                    FeedGuid = item.Element("guid")?.Value ?? item.Element("link")?.Value ?? string.Empty
+                    Title = item.Title.Text,
+                    Link = item.Links.FirstOrDefault()?.Uri.ToString() ?? string.Empty,
+                    Description = item.Summary?.Text,
+                    PubDate = item.PublishDate.UtcDateTime,
+                    FeedGuid = item.Id ?? item.Links.FirstOrDefault()?.Uri.ToString() ?? string.Empty
                 })
                 .ToList();
 
@@ -45,10 +42,10 @@ namespace RSSFeed.Server.Services
 
         }
 
-        public Task RefreshAllAsync(CancellationToken cancellationToken)
+        public async Task RefreshAllAsync(CancellationToken cancellationToken)
         {
             Console.WriteLine("Refreshing all feeds...");
-            return Task.CompletedTask;
+            await RefreshAsync(new Feed { Title = "Test", Link = "https://www.youtube.com/feeds/videos.xml?channel_id=UC-lHJZR3Gqxm24_Vd_AJ5Yw" }, cancellationToken);
         }
 
     }
