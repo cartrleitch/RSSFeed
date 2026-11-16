@@ -2,33 +2,38 @@
 import "./RSSItem.css";
 
 export default function RSSItem({ item }: { item: IRSSItem }) {
-    return (
-        <article key={item.id} className="rss-card">
-          <a href={item.link} target="_blank" rel="noopener noreferrer" className="rss-thumb">
-            {item.thumbnailUrl ? (
-              <img src={item.thumbnailUrl} alt={item.title} loading="lazy" />
-            ) : (
-              <div className="rss-thumb-placeholder" />
-            )}
+  return (
+    <article key={item.id} className="rss-card">
+      <a
+        href={item.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rss-thumb"
+      >
+        {item.thumbnailUrl ? (
+          <img src={item.thumbnailUrl} alt={item.title} loading="lazy" />
+        ) : (
+          <div className="rss-thumb-placeholder" />
+        )}
+      </a>
+      <div className="rss-body">
+        <h2 className="rss-title">
+          <a href={item.link} target="_blank" rel="noopener noreferrer">
+            {item.title}
           </a>
-          <div className="rss-body">
-            <h2 className="rss-title">
-              <a href={item.link} target="_blank" rel="noopener noreferrer">
-                {item.title}
-              </a>
-            </h2>
-            <div className="rss-meta">
-              {item.author && <span>{item.author}</span>}
-              <time dateTime={item.pubDate as unknown as string}>
-                {new Date(item.pubDate).toLocaleDateString(undefined, {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </time>
-            </div>
-            {item.description && <p className="rss-desc">{item.description}</p>}
-          </div>
-        </article>
-    );
+        </h2>
+        <div className="rss-meta">
+          {item.author && <span>{item.author}</span>}
+          <time dateTime={item.pubDate as unknown as string}>
+            {new Date(item.pubDate).toLocaleDateString(undefined, {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })}
+          </time>
+        </div>
+        {item.description && <p className="rss-desc">{item.description}</p>}
+      </div>
+    </article>
+  );
 }

@@ -5,7 +5,7 @@ export default function App() {
   return (
     <div>
       <h1 id="tableLabel">RSS Feed</h1>
-          <RSSItemGrid />
+      <RSSItemGrid />
     </div>
   );
 }

@@ -14,7 +14,7 @@ export default function RSSItemGrid() {
   return (
     <div className="rss-grid">
       {rssItems.map((item) => (
-          <RSSItem key={item.id} item={item} />
+        <RSSItem key={item.id} item={item} />
       ))}
     </div>
   );
