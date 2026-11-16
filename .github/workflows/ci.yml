@@ -30,5 +30,9 @@ jobs:
       - name: Build server (also builds client)
         run: dotnet build RSSFeed.Server/RSSFeed.Server.csproj -c Release
 
-      # Uncomment once you add a test project
-      # - run: dotnet test -c Release --no-build
+      - name: Server tests
+        run: dotnet test RSSFeed.Server/RSSFeed.Server.csproj -c Release
+
+      - name: Client tests
+        working-directory: rssfeed.client
+        run: npm test
