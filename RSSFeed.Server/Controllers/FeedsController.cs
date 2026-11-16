@@ -2,15 +2,18 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Services;
 
 [Route("api/[controller]")]
 [ApiController]
 public class FeedsController : ControllerBase
 {
     private readonly AppDbContext _context;
-    public FeedsController(AppDbContext context)
+    private readonly IFeedRefresher _feedRefresher;
+    public FeedsController(AppDbContext context, IFeedRefresher feedRefresher)
     {
         _context = context;
+        _feedRefresher = feedRefresher;
     }
 
     // GET: api/Feed
@@ -76,6 +79,21 @@ public class FeedsController : ControllerBase
         return CreatedAtAction("GetFeed", new { id = feed.Id }, feed);
     }
 
+    // POST: api/Feed/{id}/refresh
+    [HttpPost("{id}/refresh")]
+    public async Task<ActionResult<Feed>> RefreshFeed(int id)
+    {
+        var feed = await _context.Feeds.FindAsync(id);
+        if (feed == null)
+        {
+            return NotFound();
+        }
+
+        await _feedRefresher.RefreshAsync(feed, HttpContext.RequestAborted);
+
+        return Ok(feed);
+    }
+
     // DELETE: api/Feed/5
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteFeed(int? id)
@@ -86,7 +104,11 @@ public class FeedsController : ControllerBase
             return NotFound();
         }
 
+        var rssItems = _context.RSSItems.Where(i => i.FeedId == id);
+        _context.RSSItems.RemoveRange(rssItems);
+
         _context.Feeds.Remove(feed);
+        
         await _context.SaveChangesAsync();
 
         return NoContent();
