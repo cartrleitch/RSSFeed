@@ -8,6 +8,7 @@ using RSSFeed.Server.Services;
 [ApiController]
 public class FeedsController : ControllerBase
 {
+    public record CreateFeedRequest(string Link);
     private readonly AppDbContext _context;
     private readonly IFeedRefresher _feedRefresher;
     public FeedsController(AppDbContext context, IFeedRefresher feedRefresher)
@@ -85,10 +86,33 @@ public class FeedsController : ControllerBase
     // POST: api/feeds
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Feed>> PostFeed(Feed feed)
+    public async Task<ActionResult<Feed>> PostFeed(CreateFeedRequest request)
     {
+        if (!Uri.TryCreate(request.Link?.Trim(), UriKind.Absolute, out var uri) 
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return BadRequest("Invalid URL.");
+        }
+
+        var feed = new Feed
+        {
+            Link = uri.ToString(),
+            DateAdded = DateTime.UtcNow
+        };
+
         _context.Feeds.Add(feed);
         await _context.SaveChangesAsync();
+
+        try
+        {
+            await _feedRefresher.RefreshAsync(feed, HttpContext.RequestAborted);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Xml.XmlException)
+        {
+            _context.Feeds.Remove(feed);
+            await _context.SaveChangesAsync();
+            return BadRequest($"Could not access that feed: {ex.Message}");
+        }
 
         return CreatedAtAction("GetFeed", new { id = feed.Id }, feed);
     }

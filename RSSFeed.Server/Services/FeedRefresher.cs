@@ -12,7 +12,6 @@ namespace RSSFeed.Server.Services
         public async Task RefreshAsync(Feed feed, CancellationToken cancellationToken)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, feed.Link);
-            request.Headers.UserAgent.ParseAdd("Mozilla/5.0 (compatible; RSSFeed/1.0)");
 
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
@@ -25,6 +24,12 @@ namespace RSSFeed.Server.Services
                 .Where(item => item.FeedId == feed.Id)
                 .Select(item => item.FeedGuid)
                 .ToHashSetAsync(cancellationToken);
+
+            feed.Title = syndicationFeed.Title?.Text ?? feed.Title;
+            feed.Author = syndicationFeed.Authors.FirstOrDefault()?.Name ?? feed.Author;
+            feed.Description = syndicationFeed.Description?.Text ?? feed.Description;
+            feed.LastUpdated = syndicationFeed.LastUpdatedTime.UtcDateTime;
+            feed.LastFetched = DateTime.UtcNow;
 
             var items = syndicationFeed.Items
                 .Select(item => new RSSItem
@@ -53,17 +58,18 @@ namespace RSSFeed.Server.Services
         public async Task RefreshAllAsync(CancellationToken cancellationToken)
         {
             Console.WriteLine("Refreshing all feeds...");
-            try
+            var feeds = await db.Feeds.ToListAsync(cancellationToken);
+            foreach (var feed in feeds)
             {
-                var feeds = await db.Feeds.ToListAsync(cancellationToken);
-                foreach (var feed in feeds)
+                try
                 {
                     await RefreshAsync(feed, cancellationToken);
+                    await Task.Delay(1000, cancellationToken); // Delay to avoid overwhelming the server
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error refreshing feeds: {ex.Message}");
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error refreshing feed {feed.Link}: {ex.Message}");
+                }
             }
         }
 

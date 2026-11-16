@@ -1,6 +1,5 @@
 import { apiFetch } from "./Api.ts";
 import { useCallback } from "react";
-import type IFeed from "../Interfaces/FeedInterface.ts";
 export default function useFeedFunctions() {
   const getFeeds = useCallback(async () => {
     try {
@@ -52,14 +51,14 @@ export default function useFeedFunctions() {
     }
   }
 
-  async function createFeed(feed: IFeed) {
+  async function createFeed(feedLink: string) {
     try {
       const response = await apiFetch(`/api/feeds`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(feed),
+        body: JSON.stringify(feedLink),
       });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
