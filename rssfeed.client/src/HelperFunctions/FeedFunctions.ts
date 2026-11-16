@@ -58,7 +58,7 @@ export default function useFeedFunctions() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(feedLink),
+        body: JSON.stringify({ link: feedLink }),
       });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);

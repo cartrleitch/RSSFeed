@@ -1,0 +1,71 @@
+.add-feed {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 24px;
+}
+
+.add-feed-input {
+  width: min(420px, 100%);
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.add-feed-input::placeholder {
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.add-feed-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.add-feed-button {
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    filter 0.15s ease,
+    transform 0.1s ease;
+}
+
+.add-feed-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.add-feed-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.add-feed-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .add-feed {
+    flex-direction: column;
+  }
+
+  .add-feed-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
