@@ -39,6 +39,10 @@ builder.Services.AddHttpClient<IFeedRefresher, FeedRefresher>(c =>
     });
 builder.Services.AddHostedService<FeedRefreshWorker>();
 
+builder.Services.Configure<YouTubeOptions>(builder.Configuration.GetSection("YouTube"));
+builder.Services.AddHttpClient<YouTubeClient>(c => c.BaseAddress = new Uri("https://www.googleapis.com/youtube/v3/"))
+    .AddStandardResilienceHandler();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
