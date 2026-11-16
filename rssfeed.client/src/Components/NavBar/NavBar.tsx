@@ -14,6 +14,8 @@ export default function NavBar({
 }: NavBarProps) {
   return (
     <nav className="navbar" aria-label="Feeds">
+      <div className="nav-logo">etc.</div>
+
       <button
         type="button"
         className={`nav-item${selectedFeedId === null ? " active" : ""}`}

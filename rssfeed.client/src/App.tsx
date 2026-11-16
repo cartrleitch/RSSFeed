@@ -39,6 +39,9 @@ export default function App() {
       ? rssItems
       : rssItems.filter((item) => item.feedId === selectedFeedId);
 
+  const selectedFeed = feeds.find((feed) => feed.id === selectedFeedId);
+  const pageTitle = selectedFeed === undefined ? "Home" : selectedFeed?.title;
+
   return (
     <div className="app-layout">
       <NavBar
@@ -47,8 +50,12 @@ export default function App() {
         onSelect={setSelectedFeedId}
       />
       <main className="app-main" aria-labelledby="tableLabel">
-        <h1 id="tableLabel">RSS Feed</h1>
-        <AddFeed onAdded={loadAll} />
+        <header className="page-header">
+          <h1 id="tableLabel" className="page-title">
+            {pageTitle}
+          </h1>
+          <AddFeed onAdded={loadAll} />
+        </header>
         <RSSItemGrid rssItems={visibleItems} />
       </main>
     </div>
