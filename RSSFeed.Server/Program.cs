@@ -1,5 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Polly;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Services;
+using Microsoft.Extensions.Http.Resilience;
+using Polly.Timeout;
+using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +13,31 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddHttpClient<IFeedRefresher, FeedRefresher>(c =>
+{
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; RSSFeed/1.0)");
+    c.Timeout = TimeSpan.FromSeconds(60);
+})
+    .AddResilienceHandler("feed-fetch", pipeline =>
+    {
+        pipeline.AddRetry(new HttpRetryStrategyOptions
+        {
+            MaxRetryAttempts = 3,
+            Delay = TimeSpan.FromSeconds(2),
+            BackoffType = DelayBackoffType.Exponential,
+            UseJitter = true,
+            ShouldHandle = args => ValueTask.FromResult(
+                args.Outcome.Exception is HttpRequestException or TimeoutRejectedException
+                || args.Outcome.Result is
+                {
+                    StatusCode: HttpStatusCode.NotFound
+                or HttpStatusCode.TooManyRequests
+                or >= HttpStatusCode.InternalServerError
+                })
+        });
+        pipeline.AddTimeout(TimeSpan.FromSeconds(15));
+    });
+builder.Services.AddHostedService<FeedRefreshWorker>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {

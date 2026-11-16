@@ -1,0 +1,41 @@
+.rss-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  padding: 24px;
+  text-align: left;
+}
+.rss-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 16px 24px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.rss-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rss-toolbar select {
+  font: inherit;
+  padding: 6px 10px;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.rss-toolbar select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.rss-empty {
+  padding: 48px 24px;
+  color: var(--text);
+}

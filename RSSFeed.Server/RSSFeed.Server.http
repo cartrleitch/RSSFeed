@@ -1,6 +1,49 @@
-@RSSFeed.Server_HostAddress = http://localhost:5279
+@host = http://localhost:8080
+@itemId = 2
 
-GET {{RSSFeed.Server_HostAddress}}/weatherforecast/
-Accept: application/json
+### List feeds
+GET {{host}}/api/feeds
 
-###
+### Add a feed
+POST {{host}}/api/feeds
+Content-Type: application/json
+
+{
+  "title": "PewDiePie",
+  "link": "https://www.youtube.com/feeds/videos.xml?channel_id=UC-lHJZR3Gqxm24_Vd_AJ5Yw",
+  "dateAdded": "2026-11-15T00:00:00Z",
+  "lastFetched": "2026-11-15T00:00:00Z",
+  "lastUpdated": "2026-11-15T00:00:00Z"
+}
+### Add a feed
+POST {{host}}/api/feeds
+Content-Type: application/json
+
+{
+  "link": "https://www.youtube.com/feeds/videos.xml?channel_id=UC3cpN6gcJQqcCM6mxRUo_dA"
+}
+### Add a feed
+POST {{host}}/api/feeds
+Content-Type: application/json
+
+{
+  "link": "https://www.youtube.com/feeds/videos.xml?channel_id=UCX6OQ3DkcsbYNE6H8uQQuVA"
+}
+
+### Test feed refresh (Feed requires Title and Link)
+POST {{host}}/api/feeds/{{itemId}}/refresh
+
+### Get one feed
+GET {{host}}/api/feeds/{{itemId}}
+
+### List items
+GET {{host}}/api/rssitems
+
+### Get one item
+GET {{host}}/api/rssitems/1
+
+### Delete a feed
+DELETE {{host}}/api/feeds/2
+
+### Delete an item
+DELETE {{host}}/api/rssitems/{{itemId}}

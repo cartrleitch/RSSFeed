@@ -13,14 +13,14 @@ public class RSSItemsController : ControllerBase
         _context = context;
     }
 
-    // GET: api/RSSItem
+    // GET: api/rssitems
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItem()
     {
         return await _context.RSSItems.ToListAsync();
     }
 
-    // GET: api/RSSItem/5
+    // GET: api/rssitems/5
     [HttpGet("{id}")]
     public async Task<ActionResult<RSSItem>> GetRSSItem(int id)
     {
@@ -34,7 +34,7 @@ public class RSSItemsController : ControllerBase
         return rssitem;
     }
 
-    // PUT: api/RSSItem/5
+    // PUT: api/rssitems/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
     public async Task<IActionResult> PutRSSItem(int? id, RSSItem rssitem)
@@ -65,7 +65,7 @@ public class RSSItemsController : ControllerBase
         return NoContent();
     }
 
-    // POST: api/RSSItem
+    // POST: api/rssitems
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
     public async Task<ActionResult<RSSItem>> PostRSSItem(RSSItem rssitem)
@@ -76,7 +76,7 @@ public class RSSItemsController : ControllerBase
         return CreatedAtAction("GetRSSItem", new { id = rssitem.Id }, rssitem);
     }
 
-    // DELETE: api/RSSItem/5
+    // DELETE: api/rssitems/5
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteRSSItem(int? id)
     {
