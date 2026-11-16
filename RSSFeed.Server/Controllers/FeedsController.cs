@@ -37,6 +37,20 @@ public class FeedsController : ControllerBase
         return feed;
     }
 
+    // GET: api/Feed/5
+    [HttpGet("{id}/RSSItems")]
+    public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItemsByFeedId(int id)
+    {
+        var rssItems = await _context.RSSItems
+            .Where(item => item.FeedId == id)
+            .OrderByDescending(item => item.PubDate)
+            .ToListAsync();
+        if (rssItems == null || !rssItems.Any())
+        {
+            return NotFound();
+        }
+        return rssItems;
+    }
     // PUT: api/Feed/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
