@@ -28,6 +28,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__DefaultConnection: ${DefaultConnection}
+      YouTube__ApiKey: ${YOUTUBE_API_KEY}
     ports:
       - "8080:8080"
 
