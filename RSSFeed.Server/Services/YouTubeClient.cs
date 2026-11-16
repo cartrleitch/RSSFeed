@@ -5,8 +5,7 @@ using System.Web;
 namespace RSSFeed.Server.Services
 {
     public class YouTubeOptions { public string ApiKey { get; set; } = string.Empty; }
-
-    public record YouTubeChannel(string Id, string Title, string? Description, string UploadsPlaylistId);
+    public record YouTubeChannel(string Id, string Title, string? Description, string? ImageUrl, string UploadsPlaylistId);
     public record YouTubeVideo(string VideoId, string Title, string? Description, string? ThumbnailUrl, DateTime PublishedAt);
     public class YouTubeClient (HttpClient http, IOptions<YouTubeOptions> options)
     {
@@ -64,6 +63,7 @@ namespace RSSFeed.Server.Services
                 c.GetProperty("id").GetString()!,
                 snippet.GetProperty("title").GetString()!,
                 snippet.TryGetProperty("description", out var desc) ? desc.GetString() : null,
+                snippet.TryGetProperty("thumbnails", out var thumbnails) ? PickProfileImage(thumbnails) : null,
                 c.GetProperty("contentDetails").GetProperty("relatedPlaylists").GetProperty("uploads").GetString()!
                 );
         }
@@ -101,6 +101,17 @@ namespace RSSFeed.Server.Services
         private static string? PickThumbnail(JsonElement thumbnails)
         {
             foreach (var size in new[] {"maxres", "standard", "high", "medium", "default" })
+            {
+                if (thumbnails.TryGetProperty(size, out var t) && t.TryGetProperty("url", out var url))
+                {
+                    return url.GetString();
+                }
+            }
+            return null;
+        }
+        private static string? PickProfileImage(JsonElement thumbnails)
+        {
+            foreach (var size in new[] { "high", "medium", "default" })
             {
                 if (thumbnails.TryGetProperty(size, out var t) && t.TryGetProperty("url", out var url))
                 {

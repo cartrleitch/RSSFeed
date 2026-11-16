@@ -32,6 +32,7 @@ namespace RSSFeed.Server.Services
                 feed.Title = channel.Title;
                 feed.Author = channel.Title;
                 feed.Description = channel.Description ?? feed.Description;
+                feed.ImageUrl = channel.ImageUrl ?? feed.ImageUrl;
                 uploads = channel.UploadsPlaylistId;
 
             }
@@ -72,9 +73,10 @@ namespace RSSFeed.Server.Services
                 .ToHashSetAsync(cancellationToken);
 
             feed.Title = syndicationFeed.Title?.Text ?? feed.Title;
-                    feed.Author = syndicationFeed.Authors.FirstOrDefault()?.Name ?? feed.Author;
-                    feed.Description = syndicationFeed.Description?.Text ?? feed.Description;
-                    feed.LastUpdated = syndicationFeed.LastUpdatedTime.UtcDateTime;
+            feed.Author = syndicationFeed.Authors.FirstOrDefault()?.Name ?? feed.Author;
+            feed.Description = syndicationFeed.Description?.Text ?? feed.Description;
+            feed.ImageUrl = syndicationFeed.ImageUrl?.ToString() ?? feed.ImageUrl;
+            feed.LastUpdated = syndicationFeed.LastUpdatedTime.UtcDateTime;
 
             var candidates = syndicationFeed.Items
                 .Select(item => new RSSItem

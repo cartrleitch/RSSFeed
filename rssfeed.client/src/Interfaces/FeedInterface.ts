@@ -5,4 +5,5 @@ export default interface IFeed {
   author?: string;
   link: string;
   description?: string;
+  imageUrl?: string;
 }
