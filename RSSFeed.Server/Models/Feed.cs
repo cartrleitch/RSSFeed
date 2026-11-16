@@ -1,0 +1,14 @@
+﻿namespace RSSFeed.Server.Models
+{
+    public class Feed
+    {
+        public int Id { get; set; }
+        public string? FeedGuid { get; set; }
+        public required string Title { get; set; }
+        public required string Link { get; set; }
+        public string? Description { get; set; }
+        public DateTime LastUpdated { get; set; }
+        public DateTime LastFetched { get; set; }
+        public DateTime DateAdded { get; set; }
+    }
+}

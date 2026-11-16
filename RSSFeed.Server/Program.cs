@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddHttpClient<IFeedRefresher, FeedRefresher>();
+builder.Services.AddHostedService<FeedRefreshWorker>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
