@@ -43,7 +43,7 @@ GET {{host}}/api/rssitems
 GET {{host}}/api/rssitems/1
 
 ### Delete a feed
-DELETE {{host}}/api/feeds/2
+DELETE {{host}}/api/feeds/12
 
 ### Delete an item
 DELETE {{host}}/api/rssitems/{{itemId}}

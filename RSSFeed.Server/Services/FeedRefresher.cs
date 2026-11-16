@@ -7,10 +7,56 @@ using System.Xml.Linq;
 
 namespace RSSFeed.Server.Services
 {
-    public class FeedRefresher(HttpClient client, AppDbContext db) : IFeedRefresher
+    public class FeedRefresher(HttpClient client, AppDbContext db, YouTubeClient youTube) : IFeedRefresher
     {
         public async Task RefreshAsync(Feed feed, CancellationToken cancellationToken)
         {
+            if (YouTubeClient.TryParseLink(feed.Link, out var channelId, out var handle))
+            {
+                await RefreshYouTubeAsync(feed, channelId, handle, cancellationToken);
+            }
+            else
+            {
+                await RefreshRssAsync(feed, cancellationToken);
+            }
+        }
+
+        private async Task RefreshYouTubeAsync(Feed feed, string? channelId, string? handle, CancellationToken cancellationToken)
+        {
+            string uploads;
+            if (channelId is null || string.IsNullOrEmpty(feed.Title))
+            {
+                var channel = await youTube.GetChannelAsync(channelId, handle, cancellationToken) 
+                    ?? throw new HttpRequestException("YouTube channel not found.");
+                feed.Link = $"https://www.youtube.com/channel/{channel.Id}";
+                feed.Title = channel.Title;
+                feed.Author = channel.Title;
+                feed.Description = channel.Description ?? feed.Description;
+                uploads = channel.UploadsPlaylistId;
+
+            }
+            else
+            {
+                uploads = "UU" + channelId[2..]; // Convert channel ID to uploads playlist ID
+            }
+
+            var videos = await youTube.GetLatestVideosAsync(uploads, cancellationToken);
+            var candidates = videos.Select(v => new RSSItem
+            {
+                FeedId = feed.Id,
+                Title = v.Title,
+                Link = $"https://www.youtube.com/watch?v={v.VideoId}",
+                Author = feed.Author,
+                Description = v.Description,
+                ThumbnailUrl = v.ThumbnailUrl,
+                PubDate = v.PublishedAt,
+                FeedGuid = $"yt:video:{v.VideoId}",
+            });
+
+            await SaveNewItemsAsync(feed, candidates, cancellationToken);
+        }
+
+        private async Task RefreshRssAsync(Feed feed, CancellationToken cancellationToken){
             using var request = new HttpRequestMessage(HttpMethod.Get, feed.Link);
 
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -26,12 +72,11 @@ namespace RSSFeed.Server.Services
                 .ToHashSetAsync(cancellationToken);
 
             feed.Title = syndicationFeed.Title?.Text ?? feed.Title;
-            feed.Author = syndicationFeed.Authors.FirstOrDefault()?.Name ?? feed.Author;
-            feed.Description = syndicationFeed.Description?.Text ?? feed.Description;
-            feed.LastUpdated = syndicationFeed.LastUpdatedTime.UtcDateTime;
-            feed.LastFetched = DateTime.UtcNow;
+                    feed.Author = syndicationFeed.Authors.FirstOrDefault()?.Name ?? feed.Author;
+                    feed.Description = syndicationFeed.Description?.Text ?? feed.Description;
+                    feed.LastUpdated = syndicationFeed.LastUpdatedTime.UtcDateTime;
 
-            var items = syndicationFeed.Items
+            var candidates = syndicationFeed.Items
                 .Select(item => new RSSItem
                 {
                     FeedId = feed.Id,
@@ -42,16 +87,25 @@ namespace RSSFeed.Server.Services
                     ThumbnailUrl = GetThumbnailUrl(item),
                     PubDate = item.PublishDate.UtcDateTime,
                     FeedGuid = item.Id ?? item.Links.FirstOrDefault()?.Uri.ToString() ?? string.Empty
-                }).Where(i => !existingGuids.Contains(i.FeedGuid))
+                });
+
+            await SaveNewItemsAsync(feed, candidates, cancellationToken);
+
+        }
+
+        private async Task SaveNewItemsAsync(Feed feed, IEnumerable<RSSItem> candidates, CancellationToken cancellationToken)
+        {
+            var existing = await db.RSSItems
+                .Where(i => i.FeedId == feed.Id)
+                .Select(i => i.FeedGuid)
+                .ToHashSetAsync(cancellationToken);
+            var items = candidates
+                .Where(i => !existing.Contains(i.FeedGuid))
                 .DistinctBy(i => i.FeedGuid)
                 .ToList();
-
-            foreach (var item in items)
-            {
-                await db.RSSItems.AddAsync(item, cancellationToken);
-                Console.WriteLine($"<----- Title: {item.Title}, Link: {item.Link}, Summary: {item.Description}, PubDate: {item.PubDate}");
-            }
             
+            db.RSSItems.AddRange(items);
+            feed.LastFetched = DateTime.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
         }
 

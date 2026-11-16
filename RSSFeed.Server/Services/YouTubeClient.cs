@@ -24,7 +24,7 @@ namespace RSSFeed.Server.Services
             }
 
             var query = HttpUtility.ParseQueryString(uri.Query);
-            if (query["channel"] is { Length: > 0 } id)
+            if (query["channel_id"] is { Length: > 0 } id)
             {
                 channelId = id;
                 return true;
@@ -50,7 +50,7 @@ namespace RSSFeed.Server.Services
             var filter = channelId is not null 
                 ? $"id={Uri.EscapeDataString(channelId)}" 
                 : $"forHandle={Uri.EscapeDataString(handle!)}";
-            var root = await GetAsync($"channels?part=snipped,contentDetails&{filter}", cancellationToken);
+            var root = await GetAsync($"channels?part=snippet,contentDetails&{filter}", cancellationToken);
 
             if (!root.TryGetProperty("items", out var items) || items.GetArrayLength() == 0)
             {
@@ -70,7 +70,7 @@ namespace RSSFeed.Server.Services
 
         public async Task<List<YouTubeVideo>> GetLatestVideosAsync(string uploadsPlaylistId, CancellationToken cancellationToken)
         {
-            var root = await GetAsync($"playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={Uri.EscapeDataString(uploadsPlaylistId)}&maxResults=10", cancellationToken);
+            var root = await GetAsync($"playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={Uri.EscapeDataString(uploadsPlaylistId)}", cancellationToken);
 
             var videos = new List<YouTubeVideo>();
 
@@ -121,6 +121,12 @@ namespace RSSFeed.Server.Services
 
             using var response = await http.SendAsync(request, cancellationToken);
             response.EnsureSuccessStatusCode();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+                throw new HttpRequestException($"Youtube API {response.StatusCode}: {body}", null, response.StatusCode);
+            }
 
             var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
             return doc.RootElement.Clone();
