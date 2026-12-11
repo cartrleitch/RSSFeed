@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import type IFeed from "../../Interfaces/FeedInterface";
 import "./NavBar.css";
 
 interface NavBarProps {
   feeds: IFeed[];
-    selectedFeedId: number | null;
+  selectedFeedId: number | null;
   onSelect: (feedId: number | null) => void;
 }
 function FeedAvatar({ feed }: { feed: IFeed }) {
@@ -32,18 +33,23 @@ function FeedAvatar({ feed }: { feed: IFeed }) {
 export default function NavBar({
   feeds,
   selectedFeedId,
-    onSelect,
+  onSelect,
 }: NavBarProps) {
-    const [selectedManageFeeds, setSelectedManageFeeds] = useState(false);
+  const nav = useNavigate();
+  const { pathname } = useLocation();
+  const onManageFeeds = pathname === "/manage-feeds";
 
-    return (
+  return (
     <nav className="navbar" aria-label="Feeds">
       <div className="nav-logo">etc.</div>
 
       <button
         type="button"
-        className={`nav-item${selectedFeedId === null ? " active" : ""}`}
-        onClick={() => onSelect(null)}
+        className={`nav-item${!onManageFeeds && selectedFeedId === null ? " active" : ""}`}
+        onClick={() => {
+          onSelect(null);
+          nav("/");
+        }}
       >
         Home
       </button>
@@ -60,8 +66,11 @@ export default function NavBar({
             <li key={feedId}>
               <button
                 type="button"
-                className={`nav-item${selectedFeedId === feedId ? " active" : ""}`}
-                onClick={() => onSelect(feedId)}
+                className={`nav-item${!onManageFeeds && selectedFeedId === feedId ? " active" : ""}`}
+                onClick={() => {
+                  onSelect(feedId);
+                  nav("/");
+                }}
                 title={feed.title || feed.link}
               >
                 <FeedAvatar feed={feed} />
@@ -71,11 +80,13 @@ export default function NavBar({
           );
         })}
       </ul>
-          <div className="nav-heading">Groups</div>
+      <div className="nav-heading">Groups</div>
       <button
         type="button"
-        className={`nav-item${selectedManageFeeds ? " active" : ""}`}
-        onClick={() => setSelectedManageFeeds(!selectedManageFeeds)}
+        className={`nav-item${onManageFeeds ? " active" : ""}`}
+        onClick={() => {
+          nav("/manage-feeds");
+        }}
       >
         Manage Feeds
       </button>
