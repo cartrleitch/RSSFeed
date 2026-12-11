@@ -34,15 +34,13 @@ export default function App() {
       <Routes>
         <Route
           path="/"
-          element={
-            <MainFeed
-              selectedFeedId={selectedFeedId}
-              setFeeds={setFeeds}
-              feeds={feeds}
-            />
-          }
+          element={<MainFeed setFeeds={setFeeds} feeds={feeds} />}
         />
         <Route path="/manage-feeds" element={<ManageFeeds />} />
+        <Route
+          path="/feeds/:feedId"
+          element={<MainFeed setFeeds={setFeeds} feeds={feeds} />}
+        />
       </Routes>
     </div>
   );

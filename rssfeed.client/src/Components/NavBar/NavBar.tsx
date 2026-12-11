@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { NavLink } from "react-router";
 import type IFeed from "../../Interfaces/FeedInterface";
 import "./NavBar.css";
 
 interface NavBarProps {
   feeds: IFeed[];
-  selectedFeedId: number | null;
-  onSelect: (feedId: number | null) => void;
 }
 function FeedAvatar({ feed }: { feed: IFeed }) {
   const [failed, setFailed] = useState(false);
@@ -30,32 +28,16 @@ function FeedAvatar({ feed }: { feed: IFeed }) {
     />
   );
 }
-export default function NavBar({
-  feeds,
-  selectedFeedId,
-  onSelect,
-}: NavBarProps) {
-  const nav = useNavigate();
-  const { pathname } = useLocation();
-  const onManageFeeds = pathname === "/manage-feeds";
-
+export default function NavBar({ feeds }: NavBarProps) {
   return (
     <nav className="navbar" aria-label="Feeds">
       <div className="nav-logo">etc.</div>
 
-      <button
-        type="button"
-        className={`nav-item${!onManageFeeds && selectedFeedId === null ? " active" : ""}`}
-        onClick={() => {
-          onSelect(null);
-          nav("/");
-        }}
-      >
+      <NavLink to="/" className="nav-item">
         Home
-      </button>
+      </NavLink>
 
       <div className="nav-heading">Feeds</div>
-
       <ul className="nav-list">
         {feeds.map((feed) => {
           if (feed.id === undefined) {
@@ -64,32 +46,22 @@ export default function NavBar({
           const feedId = feed.id;
           return (
             <li key={feedId}>
-              <button
-                type="button"
-                className={`nav-item${!onManageFeeds && selectedFeedId === feedId ? " active" : ""}`}
-                onClick={() => {
-                  onSelect(feedId);
-                  nav("/");
-                }}
+              <NavLink
+                to={`/feeds/${feedId}`}
+                className="nav-item"
                 title={feed.title || feed.link}
               >
                 <FeedAvatar feed={feed} />
                 <span className="nav-label">{feed.title || feed.link}</span>
-              </button>
+              </NavLink>
             </li>
           );
         })}
       </ul>
       <div className="nav-heading">Groups</div>
-      <button
-        type="button"
-        className={`nav-item${onManageFeeds ? " active" : ""}`}
-        onClick={() => {
-          nav("/manage-feeds");
-        }}
-      >
+      <NavLink to="/manage-feeds" className="nav-item" onClick={() => {}}>
         Manage Feeds
-      </button>
+      </NavLink>
     </nav>
   );
 }

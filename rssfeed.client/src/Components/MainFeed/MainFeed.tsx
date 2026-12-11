@@ -4,20 +4,21 @@ import useRSSItemFunctions from "../../HelperFunctions/RSSItemFunctions";
 import useFeedFunctions from "../../HelperFunctions/FeedFunctions";
 import type IRSSItem from "../../Interfaces/RSSItemInterface";
 import type IFeed from "../../Interfaces/FeedInterface";
-
 import { useState, useCallback, useEffect } from "react";
+import { useParams } from "react-router";
 
 export default function MainFeed({
-  selectedFeedId,
   setFeeds,
   feeds,
 }: {
-  selectedFeedId: number | null;
   setFeeds: React.Dispatch<React.SetStateAction<IFeed[]>>;
   feeds: IFeed[];
 }) {
   const { getRSSItems } = useRSSItemFunctions();
   const { getFeeds } = useFeedFunctions();
+  const { feedId } = useParams();
+  const parsed = feedId === undefined ? null : Number(feedId);
+  const selectedFeedId = parsed === null || isNaN(parsed) ? null : parsed;
   const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
 
   const loadAll = useCallback(async () => {
@@ -44,7 +45,8 @@ export default function MainFeed({
       : rssItems.filter((item) => item.feedId === selectedFeedId);
 
   const selectedFeed = feeds.find((feed) => feed.id === selectedFeedId);
-  const pageTitle = selectedFeed === undefined ? "Home" : selectedFeed?.title;
+  const pageTitle =
+    selectedFeedId === null ? "Home" : (selectedFeed?.title ?? "");
   return (
     <main className="app-main" aria-labelledby="tableLabel">
       <header className="page-header">

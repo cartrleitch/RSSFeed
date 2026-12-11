@@ -41,7 +41,7 @@
 }
 
 .nav-item {
-  width: 100%;
+  width: 85%;
   padding: 9px 12px;
   font: inherit;
   font-size: 15px;
@@ -98,6 +98,11 @@
   font-weight: 500;
   background: var(--accent-bg);
   border-color: var(--accent-border);
+}
+a.nav-item {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
 }
 
 @media (max-width: 800px) {
