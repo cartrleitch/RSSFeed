@@ -9,7 +9,6 @@ import "./App.css";
 
 export default function App() {
   const [feeds, setFeeds] = useState<IFeed[]>([]);
-  const [selectedFeedId, setSelectedFeedId] = useState<number | null>(null);
   const { getFeeds } = useFeedFunctions();
 
   useEffect(() => {
@@ -28,8 +27,6 @@ export default function App() {
     <div className="app-layout">
       <NavBar
         feeds={feeds}
-        selectedFeedId={selectedFeedId}
-        onSelect={setSelectedFeedId}
       />
       <Routes>
         <Route
