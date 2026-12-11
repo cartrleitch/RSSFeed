@@ -42,6 +42,9 @@ namespace RSSFeed.Server.Migrations
                     b.Property<string>("FeedGuid")
                         .HasColumnType("text");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("LastFetched")
                         .HasColumnType("timestamp with time zone");
 

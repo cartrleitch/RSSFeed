@@ -1,36 +1,63 @@
 ﻿import { useState, useCallback, useEffect } from "react";
 import RSSItemGrid from "./Components/RSSItemGrid/RSSItemGrid";
 import AddFeed from "./Components/AddFeed/AddFeed";
+import NavBar from "./Components/NavBar/NavBar";
 import useRSSItemFunctions from "./HelperFunctions/RSSItemFunctions";
+import useFeedFunctions from "./HelperFunctions/FeedFunctions";
 import type IRSSItem from "./Interfaces/RSSItemInterface";
+import type IFeed from "./Interfaces/FeedInterface";
 import "./App.css";
 
 export default function App() {
   const { getRSSItems } = useRSSItemFunctions();
+  const { getFeeds } = useFeedFunctions();
+  const [feeds, setFeeds] = useState<IFeed[]>([]);
   const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
+  const [selectedFeedId, setSelectedFeedId] = useState<number | null>(null);
 
-  const loadItems = useCallback(async () => {
-    const items = await getRSSItems();
+  const loadAll = useCallback(async () => {
+    const [items, feedList] = await Promise.all([getRSSItems(), getFeeds()]);
     setRSSItems(items ?? []);
-  }, [getRSSItems]);
+    setFeeds(feedList ?? []);
+  }, [getRSSItems, getFeeds]);
 
   useEffect(() => {
     let cancelled = false;
-    getRSSItems().then((items) => {
+    Promise.all([getRSSItems(), getFeeds()]).then(([items, feedList]) => {
       if (!cancelled) {
         setRSSItems(items ?? []);
+        setFeeds(feedList ?? []);
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [getRSSItems]);
+  }, [getRSSItems, getFeeds]);
+
+  const visibleItems =
+    selectedFeedId === null
+      ? rssItems
+      : rssItems.filter((item) => item.feedId === selectedFeedId);
+
+  const selectedFeed = feeds.find((feed) => feed.id === selectedFeedId);
+  const pageTitle = selectedFeed === undefined ? "Home" : selectedFeed?.title;
 
   return (
-    <div>
-      <h1 id="tableLabel">RSS Feed</h1>
-      <AddFeed onAdded={loadItems} />
-      <RSSItemGrid rssItems={rssItems} />
+    <div className="app-layout">
+      <NavBar
+        feeds={feeds}
+        selectedFeedId={selectedFeedId}
+        onSelect={setSelectedFeedId}
+      />
+      <main className="app-main" aria-labelledby="tableLabel">
+        <header className="page-header">
+          <h1 id="tableLabel" className="page-title">
+            {pageTitle}
+          </h1>
+          <AddFeed onAdded={loadAll} />
+        </header>
+        <RSSItemGrid rssItems={visibleItems} />
+      </main>
     </div>
   );
 }

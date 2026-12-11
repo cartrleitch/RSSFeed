@@ -20,6 +20,7 @@ export default function AddFeed({
       const response = await createFeed(link.trim());
       console.log(response);
       await onAdded();
+      setLink("");
     } catch (error) {
       console.error("Error creating feed:", error);
     } finally {
