@@ -24,14 +24,13 @@ export default function MainFeed({
     const [items, feedList] = await Promise.all([getRSSItems(), getFeeds()]);
     setRSSItems(items ?? []);
     setFeeds(feedList ?? []);
-  }, [getRSSItems, getFeeds]);
+  }, [getRSSItems, getFeeds, setFeeds]);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getRSSItems(), getFeeds()]).then(([items, feedList]) => {
+    getRSSItems().then((items) => {
       if (!cancelled) {
         setRSSItems(items ?? []);
-        setFeeds(feedList ?? []);
       }
     });
     return () => {
