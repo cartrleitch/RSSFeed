@@ -4,7 +4,7 @@ import "./NavBar.css";
 
 interface NavBarProps {
   feeds: IFeed[];
-  selectedFeedId: number | null;
+    selectedFeedId: number | null;
   onSelect: (feedId: number | null) => void;
 }
 function FeedAvatar({ feed }: { feed: IFeed }) {
@@ -32,9 +32,11 @@ function FeedAvatar({ feed }: { feed: IFeed }) {
 export default function NavBar({
   feeds,
   selectedFeedId,
-  onSelect,
+    onSelect,
 }: NavBarProps) {
-  return (
+    const [selectedManageFeeds, setSelectedManageFeeds] = useState(false);
+
+    return (
     <nav className="navbar" aria-label="Feeds">
       <div className="nav-logo">etc.</div>
 
@@ -69,7 +71,14 @@ export default function NavBar({
           );
         })}
       </ul>
-      <div className="nav-heading">Groups</div>
+          <div className="nav-heading">Groups</div>
+      <button
+        type="button"
+        className={`nav-item${selectedManageFeeds ? " active" : ""}`}
+        onClick={() => setSelectedManageFeeds(!selectedManageFeeds)}
+      >
+        Manage Feeds
+      </button>
     </nav>
   );
 }
