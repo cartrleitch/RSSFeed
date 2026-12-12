@@ -87,6 +87,35 @@ a.nav-item {
   display: flex;
 }
 
+.nav-section {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-titles .nav-heading {
+  margin-top: 8px;
+  color: var(--accent);
+}
+
+.nav-tag-icon {
+  flex: none;
+  width: 28px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.nav-tag.active {
+  border-radius: 999px;
+}
+
+.nav-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 @media (max-width: 800px) {
   .navbar {
     flex-direction: row;
@@ -109,5 +138,15 @@ a.nav-item {
 
   .nav-item {
     width: auto;
+  }
+  .nav-section,
+  .nav-footer {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-top: none;
+  }
+
+  .nav-titles .nav-heading {
+    display: none;
   }
 }

@@ -60,6 +60,23 @@ public class RSSItemTagsController : ControllerBase
         return rssItemTags;
     }
 
+    // GET: api/RSSItemTag/5/rssitem
+    [HttpGet("{id}/rssitem")]
+    public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItemsByTagId(int tagId)
+    {
+        var filteredRSSItemTags = await _context.RSSItemTags.Where(t => t.TagId == tagId).ToListAsync();
+        if (filteredRSSItemTags == null || filteredRSSItemTags.Count == 0)
+        {
+            return NotFound();
+        }
+        var rssItems = await _context.RSSItems.Where(r => filteredRSSItemTags.Select(t => t.RSSItemId).Contains(r.Id)).ToListAsync();
+        if (rssItems == null || rssItems.Count == 0)
+        {
+            return NotFound();
+        }
+        return rssItems;
+    }
+
     // PUT: api/RSSItemTag/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]

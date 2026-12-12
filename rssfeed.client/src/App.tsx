@@ -6,20 +6,29 @@ import MainFeed from "./Components/MainFeed/MainFeed";
 import ManageFeeds from "./Components/ManageFeeds/ManageFeeds";
 import useFeedFunctions from "./HelperFunctions/FeedFunctions";
 import useRSSItemFunctions from "./HelperFunctions/RSSItemFunctions";
+import useTagFunctions from "./HelperFunctions/TagFunctions";
 import type IRSSItem from "./Interfaces/RSSItemInterface";
+import type ITag from "./Interfaces/TagInterface";
 import "./App.css";
 
 export default function App() {
   const [feeds, setFeeds] = useState<IFeed[]>([]);
   const { getFeeds } = useFeedFunctions();
   const { getRSSItems } = useRSSItemFunctions();
+  const { getTags } = useTagFunctions();
   const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
+  const [tags, setTags] = useState<ITag[]>([]);
 
   const loadAll = useCallback(async () => {
-    const [items, feedList] = await Promise.all([getRSSItems(), getFeeds()]);
+    const [items, feedList, tagList] = await Promise.all([
+      getRSSItems(),
+      getFeeds(),
+      getTags(),
+    ]);
     setRSSItems(items ?? []);
     setFeeds(feedList ?? []);
-  }, [getRSSItems, getFeeds, setFeeds]);
+    setTags(tagList ?? []);
+  }, [getRSSItems, getFeeds, getTags, setFeeds, setTags]);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,9 +42,21 @@ export default function App() {
     };
   }, [getFeeds]);
 
+  useEffect(() => {
+    let cancelled = false;
+    getTags().then((tagList) => {
+      if (!cancelled) {
+        setTags(tagList ?? []);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [getTags]);
+
   return (
     <div className="app-layout">
-      <NavBar feeds={feeds} />
+      <NavBar feeds={feeds} tags={tags} />
       <Routes>
         <Route
           path="/"

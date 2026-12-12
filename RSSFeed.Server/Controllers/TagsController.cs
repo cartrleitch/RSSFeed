@@ -13,14 +13,14 @@ public class TagsController : ControllerBase
         _context = context;
     }
 
-    // GET: api/Tag
+    // GET: api/tags
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Tag>>> GetTag()
     {
         return await _context.Tags.ToListAsync();
     }
 
-    // GET: api/Tag/5
+    // GET: api/tags/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Tag>> GetTag(int id)
     {
