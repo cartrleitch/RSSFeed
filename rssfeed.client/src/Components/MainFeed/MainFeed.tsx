@@ -1,31 +1,26 @@
 import RSSItemGrid from "../RSSItemGrid/RSSItemGrid";
 import AddFeed from "../AddFeed/AddFeed";
 import useRSSItemFunctions from "../../HelperFunctions/RSSItemFunctions";
-import useFeedFunctions from "../../HelperFunctions/FeedFunctions";
 import type IRSSItem from "../../Interfaces/RSSItemInterface";
 import type IFeed from "../../Interfaces/FeedInterface";
-import { useState, useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router";
 
 export default function MainFeed({
-  setFeeds,
+  rssItems,
+  setRSSItems,
   feeds,
+  loadAll,
 }: {
-  setFeeds: React.Dispatch<React.SetStateAction<IFeed[]>>;
+  rssItems: IRSSItem[];
+  setRSSItems: React.Dispatch<React.SetStateAction<IRSSItem[]>>;
   feeds: IFeed[];
+  loadAll: () => Promise<void>;
 }) {
   const { getRSSItems } = useRSSItemFunctions();
-  const { getFeeds } = useFeedFunctions();
   const { feedId } = useParams();
   const parsed = feedId === undefined ? null : Number(feedId);
   const selectedFeedId = parsed === null || isNaN(parsed) ? null : parsed;
-  const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
-
-  const loadAll = useCallback(async () => {
-    const [items, feedList] = await Promise.all([getRSSItems(), getFeeds()]);
-    setRSSItems(items ?? []);
-    setFeeds(feedList ?? []);
-  }, [getRSSItems, getFeeds, setFeeds]);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +32,7 @@ export default function MainFeed({
     return () => {
       cancelled = true;
     };
-  }, [getRSSItems, getFeeds]);
+  }, [getRSSItems, setRSSItems]);
 
   const visibleItems =
     selectedFeedId === null

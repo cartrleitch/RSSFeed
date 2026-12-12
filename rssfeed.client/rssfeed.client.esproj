@@ -11,6 +11,7 @@
   <ItemGroup>
     <Folder Include="src\Components\NavBar\" />
     <Folder Include="src\Components\ManageFeeds\" />
+    <Folder Include="src\Components\FeedAvatar\" />
     <Folder Include="src\HelperFunctions\" />
   </ItemGroup>
 </Project>

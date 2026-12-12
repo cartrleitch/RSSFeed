@@ -33,7 +33,7 @@ export default function AddFeed({
       <input
         className="add-feed-input"
         type="url"
-        placeholder="Paste an RSS feed URL"
+        placeholder="Paste a URL"
         aria-label="Feed URL"
         value={link}
         onChange={(e) => setLink(e.target.value)}

@@ -1,32 +1,10 @@
-import { useState } from "react";
 import { NavLink } from "react-router";
+import FeedAvatar from "../FeedAvatar/FeedAvatar";
 import type IFeed from "../../Interfaces/FeedInterface";
 import "./NavBar.css";
 
 interface NavBarProps {
   feeds: IFeed[];
-}
-function FeedAvatar({ feed }: { feed: IFeed }) {
-  const [failed, setFailed] = useState(false);
-  const name = feed.title || feed.link;
-
-  if (!feed.imageUrl || failed) {
-    return (
-      <span className="nav-avatar nav-avatar-fallback" aria-hidden="true">
-        {name.charAt(0).toUpperCase()}
-      </span>
-    );
-  }
-  return (
-    <img
-      className="nav-avatar"
-      src={feed.imageUrl}
-      alt=""
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-    />
-  );
 }
 export default function NavBar({ feeds }: NavBarProps) {
   return (
