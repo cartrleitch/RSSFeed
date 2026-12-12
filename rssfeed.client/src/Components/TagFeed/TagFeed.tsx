@@ -65,9 +65,11 @@ export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
         <h1 id="tableLabel" className="page-title">
           {pageTitle}
         </h1>
-        <button className="tag-delete" onClick={handleDeleteTag}>
-          Delete Group
-        </button>
+        {selectedTag?.name != "Saved" && (
+          <button className="tag-delete" onClick={handleDeleteTag}>
+            Delete Group
+          </button>
+        )}
       </header>
       <RSSItemGrid rssItems={rssItems} />
     </main>

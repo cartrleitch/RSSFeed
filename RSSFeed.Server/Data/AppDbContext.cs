@@ -17,7 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<RSSItem>().HasIndex(f => new { f.FeedId, f.FeedGuid }).IsUnique();
 
         modelBuilder.Entity<Tag>().HasIndex(t => t.Name).IsUnique();
-        modelBuilder.Entity<Tag>().HasData(new Tag { Id = 1, Name = "Saved for later" });
+        modelBuilder.Entity<Tag>().HasData(new Tag { Id = 1, Name = "Saved" });
 
         modelBuilder.Entity<RSSItemTag>(e =>
         {
