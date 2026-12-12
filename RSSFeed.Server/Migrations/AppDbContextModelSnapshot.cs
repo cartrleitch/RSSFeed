@@ -154,7 +154,7 @@ namespace RSSFeed.Server.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Saved for later"
+                            Name = "Saved"
                         });
                 });
 

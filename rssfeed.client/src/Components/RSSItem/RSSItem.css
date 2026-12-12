@@ -21,6 +21,8 @@
 }
 .rss-footer {
   padding: 0 16px 14px;
+  display: flex;
+  justify-content: space-between;
 }
 .rss-thumb {
   display: block;

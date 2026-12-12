@@ -16,9 +16,7 @@
 
 .tag-popover {
   position: absolute;
-  bottom: calc(
-    100% + 6px
-  ); /* opens upward, since the button sits at the card bottom */
+  bottom: calc(100% + 6px);
   left: 0;
   width: 240px;
   padding: 8px;

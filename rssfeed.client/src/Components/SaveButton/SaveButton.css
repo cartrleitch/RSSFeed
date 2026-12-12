@@ -1,0 +1,15 @@
+.save-button-container {
+  position: relative;
+  display: inline-block;
+}
+
+.save-button {
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
