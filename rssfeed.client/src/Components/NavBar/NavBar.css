@@ -106,10 +106,6 @@ a.nav-item {
   color: var(--accent);
 }
 
-.nav-tag.active {
-  border-radius: 999px;
-}
-
 .nav-footer {
   margin-top: auto;
   padding-top: 12px;
