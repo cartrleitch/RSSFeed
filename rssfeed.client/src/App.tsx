@@ -28,16 +28,27 @@ export default function App() {
   const [itemTags, setItemTags] = useState<IRSSItemTag[]>([]);
 
   const loadAll = useCallback(async () => {
-    const [items, feedList, tagList] = await Promise.all([
+    const [items, feedList, tagList, itemTagList] = await Promise.all([
       getRSSItems(),
       getFeeds(),
       getTags(),
+      getRSSItemTags(),
     ]);
     setRSSItems(items ?? []);
     setFeeds(feedList ?? []);
     setTags(tagList ?? []);
-  }, [getRSSItems, getFeeds, getTags, setFeeds, setTags]);
+    setItemTags(itemTagList ?? []);
+  }, [
+    getRSSItems,
+    getFeeds,
+    getTags,
+    getRSSItemTags,
+    setFeeds,
+    setTags,
+    setItemTags,
+  ]);
 
+  // On mount, load current feeds
   useEffect(() => {
     let cancelled = false;
     getFeeds().then((feedList) => {
@@ -50,6 +61,7 @@ export default function App() {
     };
   }, [getFeeds]);
 
+  // On mount, load current tags
   useEffect(() => {
     let cancelled = false;
     getTags().then((tagList) => {
@@ -62,6 +74,7 @@ export default function App() {
     };
   }, [getTags]);
 
+  // On mount, load current item tags
   useEffect(() => {
     let cancelled = false;
     getRSSItemTags().then((list) => {
@@ -134,7 +147,10 @@ export default function App() {
               />
             }
           />
-          <Route path="/groups/:tagId" element={<TagFeed />} />
+          <Route
+            path="/groups/:tagId"
+            element={<TagFeed loadAll={loadAll} />}
+          />
         </Routes>
       </div>
     </TagsContext.Provider>

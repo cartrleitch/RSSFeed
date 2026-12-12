@@ -1,21 +1,23 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router";
+import { useParams, useNavigate } from "react-router";
 import RSSItemGrid from "../RSSItemGrid/RSSItemGrid";
 import useTagFunctions from "../../HelperFunctions/TagFunctions";
 import useRSSItemTagFunctions from "../../HelperFunctions/RSSItemTagFunctions";
 import { useTags } from "../../TagsContext";
 import type IRSSItem from "../../Interfaces/RSSItemInterface";
 import type ITag from "../../Interfaces/TagInterface";
-
-export default function TagFeed() {
+import "./TagFeed.css";
+export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
   const { getRSSItemsByTagId } = useRSSItemTagFunctions();
-  const { getTagById } = useTagFunctions();
+  const { getTagById, deleteTag } = useTagFunctions();
   const { tagId } = useParams();
   const { itemTags } = useTags();
   const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
   const [selectedTag, setSelectedTag] = useState<ITag>();
   const parsed = tagId === undefined ? null : Number(tagId);
   const selectedTagId = parsed === null || isNaN(parsed) ? null : parsed;
+
+  const nav = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +43,21 @@ export default function TagFeed() {
     };
   }, [getRSSItemsByTagId, selectedTagId, itemTags]);
 
+  const handleDeleteTag = async () => {
+    if (selectedTagId !== null) {
+      if (
+        confirm(
+          `Are you sure you want to delete the tag "${selectedTag?.name}"? This action cannot be undone.`,
+        )
+      ) {
+        if (await deleteTag(String(selectedTagId))) {
+          nav("/");
+          await loadAll();
+        }
+      }
+    }
+  };
+
   const pageTitle = selectedTagId === null ? "Home" : (selectedTag?.name ?? "");
   return (
     <main className="app-main" aria-labelledby="tableLabel">
@@ -48,6 +65,9 @@ export default function TagFeed() {
         <h1 id="tableLabel" className="page-title">
           {pageTitle}
         </h1>
+        <button className="tag-delete" onClick={handleDeleteTag}>
+          Delete Group
+        </button>
       </header>
       <RSSItemGrid rssItems={rssItems} />
     </main>

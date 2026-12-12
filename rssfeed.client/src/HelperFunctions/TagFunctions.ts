@@ -51,9 +51,10 @@ export default function useTagFunctions() {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      return response.json();
+      return true;
     } catch (error) {
       console.error(`Error deleting tag with id ${id}:`, error);
+      return false;
     }
   }, []);
 
