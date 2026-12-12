@@ -54,8 +54,10 @@ export default function NavBar({ feeds, tags }: NavBarProps) {
                   to={`/groups/${tagId}`}
                   className="nav-item"
                   title={tag.name}
-                    >
-                  <span className="nav-tag-icon" aria-hidden="true">O</span>
+                >
+                  <span className="nav-tag-icon" aria-hidden="true">
+                    O
+                  </span>
                   <span className="nav-label">{tag.name}</span>
                 </NavLink>
               </li>

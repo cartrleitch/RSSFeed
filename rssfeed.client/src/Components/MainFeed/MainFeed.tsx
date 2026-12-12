@@ -13,7 +13,6 @@ export default function MainFeed({
   rssItems: IRSSItem[];
   setRSSItems: React.Dispatch<React.SetStateAction<IRSSItem[]>>;
   feeds: IFeed[];
-  loadAll: () => Promise<void>;
 }) {
   const { getRSSItems } = useRSSItemFunctions();
   const { feedId } = useParams();

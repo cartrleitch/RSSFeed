@@ -7,6 +7,10 @@ GET {{host}}/api/feeds
 ### List tags
 GET {{host}}/api/tags
 
+### List RSSItemTags
+GET {{host}}/api/rssitemtags
+
+
 ### Create a tag
 POST {{host}}/api/tags
 Content-Type: application/json

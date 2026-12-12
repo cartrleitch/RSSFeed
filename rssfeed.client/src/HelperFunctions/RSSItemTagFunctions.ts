@@ -1,5 +1,6 @@
 import { apiFetch } from "./Api.ts";
 import { useCallback } from "react";
+import type IRSSItemTag from "../Interfaces/RSSItemTagInterface";
 export default function useRSSItemTagFunctions() {
   const getRSSItemTags = useCallback(async () => {
     try {
@@ -27,7 +28,7 @@ export default function useRSSItemTagFunctions() {
 
   const getRSSItemsByTagId = useCallback(async (tagId: string) => {
     try {
-      const response = await apiFetch(`/api/rssitemtags/${tagId}/rssitems`);
+      const response = await apiFetch(`/api/rssitemtags/tag/${tagId}/rssitems`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -38,19 +39,19 @@ export default function useRSSItemTagFunctions() {
   }, []);
 
   const createRSSItemTag = useCallback(
-    async (rssItemTagId: string, tagId: string) => {
+    async (rssItemId: string, tagId: string) => {
       try {
         const response = await apiFetch(`/api/rssitemtags`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ rssItemTagId, tagId }),
+          body: JSON.stringify({ rssItemId, tagId }),
         });
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return response.json();
+        return (await response.json()) as IRSSItemTag;
       } catch (error) {
         console.error("Error creating RSS item tag:", error);
       }
@@ -66,9 +67,10 @@ export default function useRSSItemTagFunctions() {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      return response.json();
+      return true;
     } catch (error) {
       console.error(`Error deleting RSS item tag with id ${id}:`, error);
+      return false;
     }
   }, []);
 

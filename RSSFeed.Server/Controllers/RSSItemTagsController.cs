@@ -60,21 +60,15 @@ public class RSSItemTagsController : ControllerBase
         return rssItemTags;
     }
 
-    // GET: api/RSSItemTag/5/rssitem
-    [HttpGet("{id}/rssitem")]
+    // GET: api/RSSItemTag/tag/5/rssitems
+    [HttpGet("tag/{tagId}/rssitems")]
     public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItemsByTagId(int tagId)
     {
-        var filteredRSSItemTags = await _context.RSSItemTags.Where(t => t.TagId == tagId).ToListAsync();
-        if (filteredRSSItemTags == null || filteredRSSItemTags.Count == 0)
-        {
-            return NotFound();
-        }
-        var rssItems = await _context.RSSItems.Where(r => filteredRSSItemTags.Select(t => t.RSSItemId).Contains(r.Id)).ToListAsync();
-        if (rssItems == null || rssItems.Count == 0)
-        {
-            return NotFound();
-        }
-        return rssItems;
+        return await _context.RSSItemTags
+        .Where(t => t.TagId == tagId)
+        .Join(_context.RSSItems, t => t.RSSItemId, i => i.Id, (t, i) => i)
+        .OrderByDescending(i => i.PubDate)
+        .ToListAsync();
     }
 
     // PUT: api/RSSItemTag/5
@@ -113,10 +107,24 @@ public class RSSItemTagsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<RSSItemTag>> PostRSSItemTag(RSSItemTag rssitemtag)
     {
-        _context.RSSItemTags.Add(rssitemtag);
+        var existingRSSItemTag = await _context.RSSItemTags
+            .FirstOrDefaultAsync(t => t.RSSItemId == rssitemtag.RSSItemId && t.TagId == rssitemtag.TagId);
+
+        if (existingRSSItemTag != null)
+        {
+            return existingRSSItemTag;
+        }
+
+        var newRSSItemTag = new RSSItemTag
+        {
+            RSSItemId = rssitemtag.RSSItemId,
+            TagId = rssitemtag.TagId
+        };
+
+        _context.RSSItemTags.Add(newRSSItemTag);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetRSSItemTag", new { id = rssitemtag.Id }, rssitemtag);
+        return CreatedAtAction("GetRSSItemTag", new { id = newRSSItemTag.Id }, newRSSItemTag);
     }
 
     // DELETE: api/RSSItemTag/5

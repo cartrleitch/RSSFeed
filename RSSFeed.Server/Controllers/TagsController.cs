@@ -70,10 +70,24 @@ public class TagsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Tag>> PostTag(Tag tag)
     {
-        _context.Tags.Add(tag);
+        var name = tag.Name?.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            return BadRequest("Tag name cannot be empty.");
+        }
+
+        var existingTag = await _context.Tags.FirstOrDefaultAsync(t => t.Name.ToLower() == name.ToLower());
+        if (existingTag != null)
+        {
+            return existingTag;
+        }
+
+        var newTag = new Tag { Name = name };
+
+        _context.Tags.Add(newTag);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetTag", new { id = tag.Id }, tag);
+        return CreatedAtAction("GetTag", new { id = newTag.Id }, newTag);
     }
 
     // DELETE: api/Tag/5
