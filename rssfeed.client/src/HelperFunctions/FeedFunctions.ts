@@ -77,8 +77,9 @@ export default function useFeedFunctions() {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      return response.json();
+      return true;
     } catch (error) {
+      return false;
       console.error(`Error fetching feed with id ${id}:`, error);
     }
   }

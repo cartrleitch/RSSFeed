@@ -1,6 +1,7 @@
 import type IFeed from "../../Interfaces/FeedInterface";
 import FeedAvatar from "../FeedAvatar/FeedAvatar";
 import AddFeed from "../AddFeed/AddFeed";
+import useFeedFunctions from "../../HelperFunctions/FeedFunctions";
 import "./ManageFeeds.css";
 export default function ManageFeeds({
   feeds,
@@ -9,6 +10,20 @@ export default function ManageFeeds({
   feeds: IFeed[];
   loadAll: () => Promise<void>;
 }) {
+  const { deleteFeed } = useFeedFunctions();
+  async function handleRemove(feedId: string) {
+    try {
+      const response = await deleteFeed(feedId);
+      if (response) {
+        await loadAll();
+      } else {
+        console.error(`Failed to delete feed with id ${feedId}`);
+      }
+    } catch (error) {
+      console.error(`Error deleting feed with id ${feedId}:`, error);
+    }
+  }
+
   return (
     <main className="app-main" aria-labelledby="tableLabel">
       <header className="page-header">
@@ -32,16 +47,17 @@ export default function ManageFeeds({
                 key={feedId}
               >
                 <FeedAvatar feed={feed} />
-              <div className="manage-info">
-                <span className="manage-name">{feed.title}</span>
-              </div>
-              <button
-                type="button"
-                className="manage-remove"
-                aria-label={`Remove ${feed.title}`}
-              >
-                Remove
-              </button>
+                <div className="manage-info">
+                  <span className="manage-name">{feed.title}</span>
+                </div>
+                <button
+                  type="button"
+                  className="manage-remove"
+                  aria-label={`Remove ${feed.title}`}
+                  onClick={() => handleRemove(String(feedId))}
+                >
+                  Remove
+                </button>
               </li>
             );
           })}
