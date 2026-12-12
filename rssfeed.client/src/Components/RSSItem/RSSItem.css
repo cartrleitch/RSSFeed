@@ -4,7 +4,7 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--shadow);
   transition:
     transform 0.15s ease,
@@ -15,11 +15,21 @@
   transform: translateY(-4px);
   border-color: var(--accent-border);
 }
-
+.rss-card:has(.tag-popover) {
+  position: relative;
+  z-index: 10;
+}
+.rss-footer {
+  padding: 0 16px 14px;
+  display: flex;
+  justify-content: space-between;
+}
 .rss-thumb {
   display: block;
   aspect-ratio: 16 / 9;
   background: var(--code-bg);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
 }
 
 .rss-thumb img,

@@ -1,0 +1,82 @@
+.tag-picker {
+  position: relative;
+  display: inline-block;
+}
+
+.tag-picker-button {
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tag-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: 240px;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.tag-popover-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-h);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tag-popover-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.tag-popover-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 14px;
+  color: var(--text-h);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tag-popover-row:hover {
+  background: var(--code-bg);
+}
+
+.tag-popover-create {
+  width: 100%;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--accent);
+  background: transparent;
+  border: 1px dashed var(--accent-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tag-popover-empty {
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--text);
+}

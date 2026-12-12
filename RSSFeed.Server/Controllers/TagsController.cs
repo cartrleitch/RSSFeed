@@ -1,0 +1,113 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using RSSFeed.Server.Models;
+using RSSFeed.Server.Data;
+
+[Route("api/[controller]")]
+[ApiController]
+public class TagsController : ControllerBase
+{
+    private readonly AppDbContext _context;
+    public TagsController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: api/tags
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Tag>>> GetTag()
+    {
+        return await _context.Tags.ToListAsync();
+    }
+
+    // GET: api/tags/5
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Tag>> GetTag(int id)
+    {
+        var tag = await _context.Tags.FindAsync(id);
+
+        if (tag == null)
+        {
+            return NotFound();
+        }
+
+        return tag;
+    }
+
+    // PUT: api/Tag/5
+    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutTag(int? id, Tag tag)
+    {
+        if (id != tag.Id)
+        {
+            return BadRequest();
+        }
+
+        _context.Entry(tag).State = EntityState.Modified;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!TagExists(id))
+            {
+                return NotFound();
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        return NoContent();
+    }
+
+    // POST: api/Tag
+    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [HttpPost]
+    public async Task<ActionResult<Tag>> PostTag(Tag tag)
+    {
+        var name = tag.Name?.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            return BadRequest("Tag name cannot be empty.");
+        }
+
+        var existingTag = await _context.Tags.FirstOrDefaultAsync(t => t.Name.ToLower() == name.ToLower());
+        if (existingTag != null)
+        {
+            return existingTag;
+        }
+
+        var newTag = new Tag { Name = name };
+
+        _context.Tags.Add(newTag);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction("GetTag", new { id = newTag.Id }, newTag);
+    }
+
+    // DELETE: api/Tag/5
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteTag(int? id)
+    {
+        var tag = await _context.Tags.FindAsync(id);
+        if (tag == null)
+        {
+            return NotFound();
+        }
+
+        _context.Tags.Remove(tag);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    private bool TagExists(int? id)
+    {
+        return _context.Tags.Any(e => e.Id == id);
+    }
+}

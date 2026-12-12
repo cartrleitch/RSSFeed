@@ -4,6 +4,23 @@
 ### List feeds
 GET {{host}}/api/feeds
 
+### List tags
+GET {{host}}/api/tags
+
+### List RSSItemTags
+GET {{host}}/api/rssitemtags
+
+
+### Create a tag
+POST {{host}}/api/tags
+Content-Type: application/json
+{
+  "name": "Watch Later"
+}
+
+### Delete a tag
+DELETE {{host}}/api/tags/1
+
 ### Add a feed
 POST {{host}}/api/feeds
 Content-Type: application/json

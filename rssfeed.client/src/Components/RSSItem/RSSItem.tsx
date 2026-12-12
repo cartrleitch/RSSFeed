@@ -1,4 +1,6 @@
 ﻿import type IRSSItem from "../../Interfaces/RSSItemInterface";
+import TagPicker from "../TagPicker/TagPicker";
+import SaveButton from "../SaveButton/SaveButton";
 import "./RSSItem.css";
 
 export default function RSSItem({ item }: { item: IRSSItem }) {
@@ -34,6 +36,10 @@ export default function RSSItem({ item }: { item: IRSSItem }) {
         </div>
         {item.description && <p className="rss-desc">{item.description}</p>}
       </div>
+      <footer className="rss-footer">
+        {item.id !== undefined && <TagPicker itemId={item.id} />}
+        {item.id !== undefined && <SaveButton itemId={item.id} />}
+      </footer>
     </article>
   );
 }

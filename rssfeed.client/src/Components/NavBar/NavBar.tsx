@@ -1,12 +1,14 @@
 import { NavLink } from "react-router";
 import FeedAvatar from "../FeedAvatar/FeedAvatar";
 import type IFeed from "../../Interfaces/FeedInterface";
+import type ITag from "../../Interfaces/TagInterface";
 import "./NavBar.css";
 
 interface NavBarProps {
   feeds: IFeed[];
+  tags: ITag[];
 }
-export default function NavBar({ feeds }: NavBarProps) {
+export default function NavBar({ feeds, tags }: NavBarProps) {
   return (
     <nav className="navbar" aria-label="Feeds">
       <div className="nav-logo">etc.</div>
@@ -15,31 +17,60 @@ export default function NavBar({ feeds }: NavBarProps) {
         Home
       </NavLink>
 
-      <div className="nav-heading">Feeds</div>
-      <ul className="nav-list">
-        {feeds.map((feed) => {
-          if (feed.id === undefined) {
-            return null;
-          }
-          const feedId = feed.id;
-          return (
-            <li key={feedId}>
-              <NavLink
-                to={`/feeds/${feedId}`}
-                className="nav-item"
-                title={feed.title || feed.link}
-              >
-                <FeedAvatar feed={feed} />
-                <span className="nav-label">{feed.title || feed.link}</span>
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="nav-heading">Groups</div>
-      <NavLink to="/manage-feeds" className="nav-item" onClick={() => {}}>
-        Manage Feeds
-      </NavLink>
+      <div className="nav-section nav-titles">
+        <div className="nav-heading">Feeds</div>
+        <ul className="nav-list">
+          {feeds.map((feed) => {
+            if (feed.id === undefined) {
+              return null;
+            }
+            const feedId = feed.id;
+            return (
+              <li key={feedId}>
+                <NavLink
+                  to={`/feeds/${feedId}`}
+                  className="nav-item"
+                  title={feed.title || feed.link}
+                >
+                  <FeedAvatar feed={feed} />
+                  <span className="nav-label">{feed.title || feed.link}</span>
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="nav-section nav-titles">
+        <div className="nav-heading">Groups</div>
+        <ul className="nav-list">
+          {tags.map((tag) => {
+            if (tag.id === undefined) {
+              return null;
+            }
+            const tagId = tag.id;
+            return (
+              <li key={tagId}>
+                <NavLink
+                  to={`/groups/${tagId}`}
+                  className="nav-item"
+                  title={tag.name}
+                >
+                  <span className="nav-tag-icon" aria-hidden="true">
+                    O
+                  </span>
+                  <span className="nav-label">{tag.name}</span>
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="nav-footer">
+        <NavLink to="/manage-feeds" className="nav-item" onClick={() => {}}>
+          Manage Feeds
+        </NavLink>
+      </div>
     </nav>
   );
 }

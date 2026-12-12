@@ -9,9 +9,11 @@
     <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
   </PropertyGroup>
   <ItemGroup>
+    <Folder Include="src\Components\TagFeed\" />
     <Folder Include="src\Components\NavBar\" />
     <Folder Include="src\Components\ManageFeeds\" />
     <Folder Include="src\Components\FeedAvatar\" />
+    <Folder Include="src\Components\TagPicker\" />
     <Folder Include="src\HelperFunctions\" />
   </ItemGroup>
 </Project>

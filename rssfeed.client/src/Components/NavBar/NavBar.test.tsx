@@ -13,7 +13,7 @@ afterEach(() => {
 it("links to the feed's page", () => {
   render(
     <MemoryRouter>
-      <NavBar feeds={[{ id: 7, title: "CreepCast", link: "x" }]} />
+      <NavBar feeds={[{ id: 7, title: "CreepCast", link: "x" }]} tags={[]} />
     </MemoryRouter>,
   );
   expect(screen.getByRole("link", { name: /creepcast/i })).toHaveAttribute(
@@ -25,7 +25,7 @@ it("links to the feed's page", () => {
 it("marks Manage Feeds active on its route", () => {
   render(
     <MemoryRouter initialEntries={["/manage-feeds"]}>
-      <NavBar feeds={[]} />
+      <NavBar feeds={[]} tags={[]} />{" "}
     </MemoryRouter>,
   );
   expect(screen.getByRole("link", { name: "Manage Feeds" })).toHaveClass(

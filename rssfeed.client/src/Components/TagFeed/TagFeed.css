@@ -1,0 +1,29 @@
+.tag-delete {
+  flex: none;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: #f87171;
+  background: transparent;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.tag-delete:hover {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: #f87171;
+}
+
+.tag-delete:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.3);
+}
+
+.tag-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
