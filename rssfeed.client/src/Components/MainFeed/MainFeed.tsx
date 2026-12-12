@@ -1,5 +1,4 @@
 import RSSItemGrid from "../RSSItemGrid/RSSItemGrid";
-import AddFeed from "../AddFeed/AddFeed";
 import useRSSItemFunctions from "../../HelperFunctions/RSSItemFunctions";
 import type IRSSItem from "../../Interfaces/RSSItemInterface";
 import type IFeed from "../../Interfaces/FeedInterface";
@@ -10,7 +9,6 @@ export default function MainFeed({
   rssItems,
   setRSSItems,
   feeds,
-  loadAll,
 }: {
   rssItems: IRSSItem[];
   setRSSItems: React.Dispatch<React.SetStateAction<IRSSItem[]>>;
@@ -48,7 +46,6 @@ export default function MainFeed({
         <h1 id="tableLabel" className="page-title">
           {pageTitle}
         </h1>
-        <AddFeed onAdded={loadAll} />
       </header>
       <RSSItemGrid rssItems={visibleItems} />
     </main>
