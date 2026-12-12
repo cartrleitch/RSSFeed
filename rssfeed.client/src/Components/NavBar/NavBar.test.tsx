@@ -1,17 +1,35 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import { MemoryRouter } from "react-router";
+import { afterEach } from "vitest";
+import { cleanup } from "@testing-library/react";
+
 import NavBar from "./NavBar";
 
-it("reports the selected feed", async () => {
-  const onSelect = vi.fn();
+afterEach(() => {
+  cleanup();
+});
+
+it("links to the feed's page", () => {
   render(
-    <NavBar
-      feeds={[{ id: 7, title: "CreepCast", link: "x" }]}
-      selectedFeedId={null}
-      onSelect={onSelect}
-    />,
+    <MemoryRouter>
+      <NavBar feeds={[{ id: 7, title: "CreepCast", link: "x" }]} />
+    </MemoryRouter>,
   );
-  await userEvent.click(screen.getByRole("button", { name: /creepcast/i }));
-  expect(onSelect).toHaveBeenCalledWith(7);
+  expect(screen.getByRole("link", { name: /creepcast/i })).toHaveAttribute(
+    "href",
+    "/feeds/7",
+  );
+});
+
+it("marks Manage Feeds active on its route", () => {
+  render(
+    <MemoryRouter initialEntries={["/manage-feeds"]}>
+      <NavBar feeds={[]} />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("link", { name: "Manage Feeds" })).toHaveClass(
+    "active",
+  );
+  expect(screen.getByRole("link", { name: "Home" })).not.toHaveClass("active");
 });

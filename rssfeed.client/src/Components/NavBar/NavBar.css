@@ -23,7 +23,7 @@
 }
 
 .nav-logo {
-  margin: 16px 12px 8px;
+  margin: 16px 12px 12px;
   font-size: 32px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -41,7 +41,7 @@
 }
 
 .nav-item {
-  width: 100%;
+  width: 85%;
   padding: 9px 12px;
   font: inherit;
   font-size: 15px;
@@ -65,24 +65,6 @@
   white-space: nowrap;
 }
 
-.nav-avatar {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--code-bg);
-}
-
-.nav-avatar-fallback {
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-bg);
-}
-
 .nav-item:hover {
   background: var(--code-bg);
 }
@@ -98,6 +80,11 @@
   font-weight: 500;
   background: var(--accent-bg);
   border-color: var(--accent-border);
+}
+a.nav-item {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
 }
 
 @media (max-width: 800px) {

@@ -1,0 +1,76 @@
+.manage-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0 24px; /* matches .page-header so it lines up with the title */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+  text-align: left;
+}
+
+.manage-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.manage-info {
+  flex: 1; /* pushes the Remove button to the right */
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.manage-name {
+  color: var(--text-h);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.manage-link {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.manage-name,
+.manage-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manage-remove {
+  flex: none;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: #f87171;
+  background: transparent;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.manage-remove:hover {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: #f87171;
+}
+
+.manage-remove:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.3);
+}
+
+@media (max-width: 800px) {
+  .manage-list {
+    padding: 0 12px;
+  }
+}
