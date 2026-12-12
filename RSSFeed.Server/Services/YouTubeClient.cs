@@ -44,6 +44,37 @@ namespace RSSFeed.Server.Services
             return false;
         }
 
+        public static bool TryParseVideoLink(string link, out string? videoId)
+        {
+            videoId = null;
+            if (!Uri.TryCreate(link.Trim(), UriKind.Absolute, out var uri))
+            {
+                return false;
+            }
+            if (uri.Host != "youtube.com" && !uri.Host.EndsWith(".youtube.com") && uri.Host != "youtu.be" && !uri.Host.EndsWith(".youtu.be"))
+            {
+                return false;
+            }
+            var query = HttpUtility.ParseQueryString(uri.Query);
+            if (query["v"] is { Length: > 0 } id)
+            {
+                videoId = id;
+                return true;
+            }
+            var parts = uri.AbsolutePath.Trim('/').Split('/');
+            if (parts.Length >= 2 && parts[0] == "watch")
+            {
+                videoId = parts[1];
+                return true;
+            }
+            if (parts.Length >= 1)
+            {
+                videoId = parts[0];
+                return true;
+            }
+            return false;
+        }
+
         public async Task<YouTubeChannel?> GetChannelAsync(string? channelId, string? handle, CancellationToken cancellationToken)
         {
             var filter = channelId is not null 

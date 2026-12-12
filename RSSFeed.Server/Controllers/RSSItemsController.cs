@@ -8,6 +8,8 @@ using RSSFeed.Server.Data;
 public class RSSItemsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    public record CreateItemRequest(string Title, string Link, string? Description, string? ThumbnailUrl, int? TagId);
+
     public RSSItemsController(AppDbContext context)
     {
         _context = context;
@@ -73,6 +75,39 @@ public class RSSItemsController : ControllerBase
         _context.RSSItems.Add(rssitem);
         await _context.SaveChangesAsync();
 
+        return CreatedAtAction("GetRSSItem", new { id = rssitem.Id }, rssitem);
+    }
+
+    // POST: api/rssitems/solo
+    [HttpPost("solo")]
+    public async Task<ActionResult<RSSItem>> PostSoloRSSItem(CreateItemRequest request)
+    {
+        var rssitem = new RSSItem
+        {
+            FeedGuid = Guid.NewGuid().ToString(),
+            Title = request.Title,
+            Link = request.Link,
+            Description = request.Description,
+            ThumbnailUrl = request.ThumbnailUrl,
+            FeedId = null,
+            PubDate = DateTime.UtcNow
+        };
+        _context.RSSItems.Add(rssitem);
+        await _context.SaveChangesAsync();
+        if (request.TagId.HasValue)
+        {
+            var tagExists = await _context.Tags.AnyAsync(t => t.Id == request.TagId.Value);
+            if (tagExists)
+            {
+                var rssItemTag = new RSSItemTag
+                {
+                    RSSItemId = rssitem.Id,
+                    TagId = request.TagId.Value
+                };
+                _context.RSSItemTags.Add(rssItemTag);
+                await _context.SaveChangesAsync();
+            }
+        }
         return CreatedAtAction("GetRSSItem", new { id = rssitem.Id }, rssitem);
     }
 
