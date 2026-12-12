@@ -5,31 +5,18 @@ import useTagFunctions from "../../HelperFunctions/TagFunctions";
 import useRSSItemTagFunctions from "../../HelperFunctions/RSSItemTagFunctions";
 import { useTags } from "../../TagsContext";
 import type IRSSItem from "../../Interfaces/RSSItemInterface";
-import type ITag from "../../Interfaces/TagInterface";
 import "./TagFeed.css";
 export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
   const { getRSSItemsByTagId } = useRSSItemTagFunctions();
-  const { getTagById, deleteTag } = useTagFunctions();
+  const { deleteTag } = useTagFunctions();
   const { tagId } = useParams();
-  const { itemTags } = useTags();
+  const { tags, itemTags } = useTags();
   const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
-  const [selectedTag, setSelectedTag] = useState<ITag>();
+  const selectedTag = tags.find((tag) => tag.id === Number(tagId));
   const parsed = tagId === undefined ? null : Number(tagId);
   const selectedTagId = parsed === null || isNaN(parsed) ? null : parsed;
 
   const nav = useNavigate();
-
-  useEffect(() => {
-    let cancelled = false;
-    getTagById(String(selectedTagId)).then((tag) => {
-      if (!cancelled) {
-        setSelectedTag(tag ?? undefined);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [getTagById, selectedTagId]);
 
   useEffect(() => {
     let cancelled = false;

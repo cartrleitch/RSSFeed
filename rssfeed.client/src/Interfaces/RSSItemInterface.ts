@@ -6,6 +6,6 @@ export default interface IRSSItem {
   description: string;
   author?: string;
   thumbnailUrl?: string;
-  feedId: number;
+  feedId?: number | null;
   pubDate: Date;
 }

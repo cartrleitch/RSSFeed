@@ -17,7 +17,7 @@ public class RSSItemsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItem()
     {
-        return await _context.RSSItems.ToListAsync();
+        return await _context.RSSItems.Where(i => i.FeedId != null).ToListAsync();
     }
 
     // GET: api/rssitems/5

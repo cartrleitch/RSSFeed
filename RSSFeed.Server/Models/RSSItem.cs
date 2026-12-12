@@ -9,7 +9,7 @@
         public required string Link { get; set; }
         public string? Description { get; set; }
         public string? ThumbnailUrl { get; set; }
-        public int FeedId { get; set; }
+        public int? FeedId { get; set; }
         public DateTime PubDate { get; set; }
     }
 }

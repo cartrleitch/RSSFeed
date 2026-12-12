@@ -82,7 +82,7 @@ namespace RSSFeed.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("FeedId")
+                    b.Property<int?>("FeedId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Link")
