@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { MemoryRouter } from "react-router";
+import { afterEach } from "vitest";
+import { cleanup } from "@testing-library/react";
+
 import NavBar from "./NavBar";
+
+afterEach(() => {
+  cleanup();
+});
 
 it("links to the feed's page", () => {
   render(
