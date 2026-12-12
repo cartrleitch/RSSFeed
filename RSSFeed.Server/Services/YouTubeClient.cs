@@ -6,7 +6,7 @@ namespace RSSFeed.Server.Services
 {
     public class YouTubeOptions { public string ApiKey { get; set; } = string.Empty; }
     public record YouTubeChannel(string Id, string Title, string? Description, string? ImageUrl, string UploadsPlaylistId);
-    public record YouTubeVideo(string VideoId, string Title, string? Description, string? ThumbnailUrl, DateTime PublishedAt);
+    public record YouTubeVideo(string VideoId, string Title, string? Description, string? ThumbnailUrl, DateTime PublishedAt, string? ChannelTitle = null, TimeSpan? Duration = null);
     public class YouTubeClient (HttpClient http, IOptions<YouTubeOptions> options)
     {
         public static bool TryParseLink(string link, out string? channelId, out string? handle)
@@ -99,8 +99,50 @@ namespace RSSFeed.Server.Services
                 );
         }
 
+        public async Task<YouTubeVideo?> GetVideoAsync(string videoId, CancellationToken cancellationToken)
+        {
+            TimeSpan? duration = null;
+
+            var root = await GetAsync($"videos?part=snippet&id={Uri.EscapeDataString(videoId)}", cancellationToken);
+            if (!root.TryGetProperty("items", out var items) || items.GetArrayLength() == 0)
+            {
+                return null;
+            }
+            var item = items[0];
+            var snippet = item.GetProperty("snippet");
+            if (!snippet.TryGetProperty("thumbnails", out var thumbnails) || !thumbnails.EnumerateObject().Any())
+            {
+                return null;
+            }
+
+            if (item.TryGetProperty("contentDetails", out var contentDetails) && contentDetails.TryGetProperty("duration", out var dur) && dur.GetString() is { Length: > 0 } iso)
+            {
+                try
+                {
+                    duration = System.Xml.XmlConvert.ToTimeSpan(iso);
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine($"Failed to parse duration '{iso}' for video {videoId}");
+                }
+            }
+
+            var published = snippet.GetProperty("publishedAt").GetDateTimeOffset();
+            return new YouTubeVideo(
+                videoId,
+                snippet.GetProperty("title").GetString()!,
+                snippet.TryGetProperty("description", out var desc) ? desc.GetString() : null,
+                PickThumbnail(thumbnails),
+                published.UtcDateTime,
+                snippet.GetProperty("channelTitle").GetString(),
+                duration
+                );
+        }
+
         public async Task<List<YouTubeVideo>> GetLatestVideosAsync(string uploadsPlaylistId, CancellationToken cancellationToken)
         {
+            TimeSpan? duration = null;
+
             var root = await GetAsync($"playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={Uri.EscapeDataString(uploadsPlaylistId)}", cancellationToken);
 
             var videos = new List<YouTubeVideo>();
@@ -114,6 +156,18 @@ namespace RSSFeed.Server.Services
                     continue;
                 }
 
+                if (item.TryGetProperty("contentDetails", out var contentDetails) && contentDetails.TryGetProperty("duration", out var dur) && dur.GetString() is { Length: > 0 } iso)
+                {
+                    try
+                    {
+                        duration = System.Xml.XmlConvert.ToTimeSpan(iso);
+                    }
+                    catch (FormatException)
+                    {
+                        Console.WriteLine($"Failed to parse duration '{iso}' for video");
+                    }
+                }
+
                 var published = item.GetProperty("contentDetails").TryGetProperty("videoPublishedAt", out var publishedAt) 
                     ? publishedAt.GetDateTimeOffset() 
                     : snippet.GetProperty("publishedAt").GetDateTimeOffset();
@@ -123,7 +177,9 @@ namespace RSSFeed.Server.Services
                     snippet.GetProperty("title").GetString()!,
                     snippet.TryGetProperty("description", out var desc) ? desc.GetString() : null,
                     PickThumbnail(thumbnails),
-                    published.UtcDateTime
+                    published.UtcDateTime,
+                    snippet.GetProperty("channelTitle").GetString(),
+                    duration
                     ));
             }
             return videos;
