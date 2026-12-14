@@ -2,12 +2,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Services;
 
 [Route("api/[controller]")]
 [ApiController]
 public class RSSItemsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    public record CreateItemRequest(string Title, string Link, string? Description, string? ThumbnailUrl, int? TagId);
+    public record ImportItemRequest(string Url, int? TagId);
+
     public RSSItemsController(AppDbContext context)
     {
         _context = context;
@@ -17,7 +21,7 @@ public class RSSItemsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItem()
     {
-        return await _context.RSSItems.ToListAsync();
+        return await _context.RSSItems.Where(i => i.FeedId != null).ToListAsync();
     }
 
     // GET: api/rssitems/5
@@ -74,6 +78,30 @@ public class RSSItemsController : ControllerBase
         await _context.SaveChangesAsync();
 
         return CreatedAtAction("GetRSSItem", new { id = rssitem.Id }, rssitem);
+    }
+
+    // POST: api/rssitems/from-url
+    [HttpPost("from-url")]
+    public async Task<ActionResult<RSSItem>> ImportFromUrl(ImportItemRequest request, [FromServices] SoloItemImporter importer)
+    {
+       try
+        {
+            var item = await importer.ImportAsync(request.Url, request.TagId, HttpContext.RequestAborted);
+            if (item is null)
+            {
+                return NotFound();
+            }
+            return CreatedAtAction("GetRSSItem", new { id = item.Id }, item);
+        
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(502, $"Error fetching data from YouTube: {ex.Message}");
+        }
     }
 
     // DELETE: api/rssitems/5

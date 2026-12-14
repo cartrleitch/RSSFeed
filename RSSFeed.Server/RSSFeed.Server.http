@@ -1,5 +1,5 @@
 @host = http://localhost:8080
-@itemId = 2
+@itemId = 22
 
 ### List feeds
 GET {{host}}/api/feeds
@@ -10,6 +10,13 @@ GET {{host}}/api/tags
 ### List RSSItemTags
 GET {{host}}/api/rssitemtags
 
+### Create a solo item
+POST {{host}}/api/rssitems/from-url
+Content-Type: application/json
+{
+  "url": "https://www.youtube.com/watch?v=ARcZhncbsxo",
+  "tagId": 9
+}
 
 ### Create a tag
 POST {{host}}/api/tags

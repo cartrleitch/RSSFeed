@@ -78,11 +78,14 @@ namespace RSSFeed.Server.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("integer");
+
                     b.Property<string>("FeedGuid")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("FeedId")
+                    b.Property<int?>("FeedId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Link")
@@ -100,6 +103,10 @@ namespace RSSFeed.Server.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FeedGuid")
+                        .IsUnique()
+                        .HasFilter("\"FeedId\" IS NULL");
 
                     b.HasIndex("FeedId", "FeedGuid")
                         .IsUnique();

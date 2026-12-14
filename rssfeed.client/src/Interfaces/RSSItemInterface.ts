@@ -5,7 +5,8 @@ export default interface IRSSItem {
   link: string;
   description: string;
   author?: string;
+  durationSeconds?: number | null;
   thumbnailUrl?: string;
-  feedId: number;
+  feedId?: number | null;
   pubDate: Date;
 }

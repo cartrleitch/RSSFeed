@@ -114,7 +114,7 @@ public class FeedRefresherTests
 
         await MakeSut(db, req =>
         {
-            requested = req.RequestUri!.ToString();
+            requested ??= req.RequestUri!.ToString();
             return TestHelpers.Ok("""
             {"items":[{"snippet":{"title":"V","publishedAt":"2026-01-01T00:00:00Z",
               "thumbnails":{"high":{"url":"t"}}},"contentDetails":{"videoId":"vid1"}}]}
@@ -134,5 +134,54 @@ public class FeedRefresherTests
 
         await Assert.ThrowsExactlyAsync<HttpRequestException>(() =>
             MakeSut(db, _ => TestHelpers.Ok("""{"items":[]}""")).RefreshAsync(feed, CancellationToken.None));
+    }
+
+    [TestMethod]
+    public async Task RefreshAsync_YouTube_StoresDurationSeconds()
+    {
+        await using var db = await TestHelpers.CreateDbContextAsync();
+        var feed = new Feed { Link = "https://www.youtube.com/channel/UCabc", Title = "Existing", Author = "Me" };
+        db.Feeds.Add(feed); await db.SaveChangesAsync();
+
+        await MakeSut(db, req => req.RequestUri!.AbsolutePath.EndsWith("/playlistItems")
+            ? TestHelpers.Ok("""
+          {"items":[{"snippet":{"title":"V","publishedAt":"2026-01-01T00:00:00Z",
+            "thumbnails":{"high":{"url":"t"}}},"contentDetails":{"videoId":"vid1"}}]}
+          """)
+            : TestHelpers.Ok("""{"items":[{"id":"vid1","contentDetails":{"duration":"PT2M5S"}}]}"""))
+            .RefreshAsync(feed, CancellationToken.None);
+
+        Assert.AreEqual(125, (await db.RSSItems.SingleAsync()).DurationSeconds);
+    }
+
+    [TestMethod]
+    public async Task RefreshAsync_AdoptsExistingSoloItem_InsteadOfDuplicating()
+    {
+        await using var db = await TestHelpers.CreateDbContextAsync();
+        var solo = await TestHelpers.AddItemAsync(db, "g1");
+        await TestHelpers.AddItemTagAsync(db, solo.Id, 1);   
+        var feed = new Feed { Link = "https://example.com/feed.xml" };
+        db.Feeds.Add(feed); await db.SaveChangesAsync();
+
+        await MakeSut(db, _ => TestHelpers.Ok(Rss)).RefreshAsync(feed, CancellationToken.None);
+
+        var item = await db.RSSItems.SingleAsync();
+        Assert.AreEqual(solo.Id, item.Id);
+        Assert.AreEqual(feed.Id, item.FeedId);
+        Assert.AreEqual(1, await db.RSSItemTags.CountAsync(t => t.RSSItemId == solo.Id));
+    }
+
+    [TestMethod]
+    public async Task RefreshAsync_DoesNotAdoptSoloItems_WithDifferentGuid()
+    {
+        await using var db = await TestHelpers.CreateDbContextAsync();
+        var solo = await TestHelpers.AddItemAsync(db, "other");
+        var feed = new Feed { Link = "https://example.com/feed.xml" };
+        db.Feeds.Add(feed); await db.SaveChangesAsync();
+
+        await MakeSut(db, _ => TestHelpers.Ok(Rss)).RefreshAsync(feed, CancellationToken.None);
+
+        Assert.AreEqual(2, await db.RSSItems.CountAsync());
+        Assert.IsNull((await db.RSSItems.SingleAsync(i => i.Id == solo.Id)).FeedId);
     }
 }

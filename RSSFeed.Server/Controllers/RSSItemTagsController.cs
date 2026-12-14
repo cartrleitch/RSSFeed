@@ -137,8 +137,29 @@ public class RSSItemTagsController : ControllerBase
             return NotFound();
         }
 
-        _context.RSSItemTags.Remove(rssitemtag);
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        // Lock row to prevent race condition, ensure Postgres is used
+        if (_context.Database.IsNpgsql())
+        {
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"""SELECT 1 FROM "RSSItems" WHERE "Id" = {rssitemtag.RSSItemId} FOR UPDATE""");
+        }
+
+        var associatedRSSItem = await _context.RSSItems.FindAsync(rssitemtag.RSSItemId);
+        var isLastTag = !await _context.RSSItemTags.AnyAsync(t => t.RSSItemId == rssitemtag.RSSItemId && t.Id != rssitemtag.Id);
+
+        if (associatedRSSItem != null && associatedRSSItem.FeedId == null && isLastTag)
+        {
+            _context.RSSItems.Remove(associatedRSSItem);
+        }
+        else
+        {
+            _context.RSSItemTags.Remove(rssitemtag);
+        }
+
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return NoContent();
     }

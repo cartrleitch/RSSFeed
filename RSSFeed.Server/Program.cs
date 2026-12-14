@@ -49,6 +49,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString);
 });
 
+builder.Services.AddScoped<SoloItemImporter>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
