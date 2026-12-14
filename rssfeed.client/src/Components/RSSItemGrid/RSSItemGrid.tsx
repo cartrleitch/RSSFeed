@@ -15,6 +15,7 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
   const [range, setRange] = useState("all");
   const [cutoff, setCutoff] = useState<number | null>(null);
   const [newestFirst, setNewestFirst] = useState(true);
+  const [showShorts, setShowShorts] = useState(true);
   function handleRangeChange(key: string) {
     const days = RANGES.find((r) => r.key === key)?.days ?? null;
     setRange(key);
@@ -22,18 +23,46 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
   }
 
   const visibleItems = useMemo(() => {
-    return rssItems
-      .filter((i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff)
-      .sort((a, b) => {
-        const diff =
-          new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
-        return newestFirst ? -diff : diff;
-      });
-  }, [rssItems, cutoff, newestFirst]);
+    if (showShorts) {
+      return rssItems
+        .filter(
+          (i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff,
+        )
+        .sort((a, b) => {
+          const diff =
+            new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
+          return newestFirst ? -diff : diff;
+        });
+    } else {
+      return rssItems
+        .filter(
+          (i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff,
+        )
+        .filter(
+          (i) =>
+            i.durationSeconds === null ||
+            i.durationSeconds === undefined ||
+            i.durationSeconds > 180,
+        )
+        .sort((a, b) => {
+          const diff =
+            new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
+          return newestFirst ? -diff : diff;
+        });
+    }
+  }, [rssItems, cutoff, newestFirst, showShorts]);
 
   return (
     <>
       <div className="rss-toolbar">
+        <label>
+          {`Show Shorts (<3 min)`}
+          <input
+            type="checkbox"
+            checked={showShorts}
+            onChange={(e) => setShowShorts(e.target.checked)}
+          ></input>
+        </label>
         <label>
           Uploaded
           <select
