@@ -100,8 +100,28 @@ public class TagsController : ControllerBase
             return NotFound();
         }
 
+        // Lock solo items rows
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        var soloItems = await _context.RSSItems
+        .FromSqlInterpolated($"""
+            SELECT * FROM "RSSItems"
+            WHERE "FeedId" IS NULL
+              AND "Id" IN (SELECT "RSSItemId" FROM "RSSItemTags" WHERE "TagId" = {tag.Id})
+            FOR UPDATE
+            """)
+        .ToListAsync();
+
+        var soloItemIds = soloItems.Select(item => item.Id).ToList();
+        var itemsWithOtherTags = await _context.RSSItemTags
+            .Where(t => soloItemIds.Contains(t.RSSItemId) && t.TagId != tag.Id)
+            .Select(t => t.RSSItemId)
+            .ToListAsync();
+
+        _context.RSSItems.RemoveRange(soloItems.Where(item => !itemsWithOtherTags.Contains(item.Id)));
+
         _context.Tags.Remove(tag);
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return NoContent();
     }
