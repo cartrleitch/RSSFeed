@@ -79,8 +79,8 @@ export default function useFeedFunctions() {
       }
       return true;
     } catch (error) {
+      console.error(`Error deleting feed with id ${id}:`, error);
       return false;
-      console.error(`Error fetching feed with id ${id}:`, error);
     }
   }
 

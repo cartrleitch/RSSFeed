@@ -16,6 +16,7 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
   const [cutoff, setCutoff] = useState<number | null>(null);
   const [newestFirst, setNewestFirst] = useState(true);
   const [showShorts, setShowShorts] = useState(true);
+  const [searchContent, setSearchContent] = useState("");
   function handleRangeChange(key: string) {
     const days = RANGES.find((r) => r.key === key)?.days ?? null;
     setRange(key);
@@ -27,6 +28,13 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
       return rssItems
         .filter(
           (i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff,
+        )
+        .filter(
+          (i) =>
+            i.title.toLowerCase().includes(searchContent.toLowerCase()) ||
+            i.description.toLowerCase().includes(searchContent.toLowerCase()) ||
+            i.author == undefined ||
+            i.author.toLowerCase().includes(searchContent.toLowerCase()),
         )
         .sort((a, b) => {
           const diff =
@@ -44,17 +52,29 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
             i.durationSeconds === undefined ||
             i.durationSeconds > 180,
         )
+        .filter(
+          (i) =>
+            i.title.toLowerCase().includes(searchContent.toLowerCase()) ||
+            i.description.toLowerCase().includes(searchContent.toLowerCase()),
+        )
         .sort((a, b) => {
           const diff =
             new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
           return newestFirst ? -diff : diff;
         });
     }
-  }, [rssItems, cutoff, newestFirst, showShorts]);
+  }, [rssItems, cutoff, newestFirst, showShorts, searchContent]);
 
   return (
     <>
       <div className="rss-toolbar">
+        <input
+          type="text"
+          placeholder="Search..."
+          className="rss-search"
+          value={searchContent}
+          onChange={(e) => setSearchContent(e.target.value)}
+        />
         <label>
           {`Show Shorts (<3 min)`}
           <input

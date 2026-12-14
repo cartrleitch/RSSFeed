@@ -39,3 +39,39 @@
   padding: 48px 24px;
   color: var(--text);
 }
+
+.rss-toolbar {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rss-search {
+  flex: 1 1 200px;
+  max-width: 320px;
+  margin-right: auto; /* pushes the other controls to the right */
+  box-sizing: border-box;
+  height: 34px;
+  padding: 6px 12px 6px 34px;
+  font: inherit;
+  color: var(--text-h);
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 11px center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.rss-search::placeholder {
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.rss-search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
