@@ -101,9 +101,7 @@ namespace RSSFeed.Server.Services
 
         public async Task<YouTubeVideo?> GetVideoAsync(string videoId, CancellationToken cancellationToken)
         {
-            TimeSpan? duration = null;
-
-            var root = await GetAsync($"videos?part=snippet&id={Uri.EscapeDataString(videoId)}", cancellationToken);
+            var root = await GetAsync($"videos?part=snippet,contentDetails&id={Uri.EscapeDataString(videoId)}", cancellationToken);
             if (!root.TryGetProperty("items", out var items) || items.GetArrayLength() == 0)
             {
                 return null;
@@ -115,18 +113,6 @@ namespace RSSFeed.Server.Services
                 return null;
             }
 
-            if (item.TryGetProperty("contentDetails", out var contentDetails) && contentDetails.TryGetProperty("duration", out var dur) && dur.GetString() is { Length: > 0 } iso)
-            {
-                try
-                {
-                    duration = System.Xml.XmlConvert.ToTimeSpan(iso);
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine($"Failed to parse duration '{iso}' for video {videoId}");
-                }
-            }
-
             var published = snippet.GetProperty("publishedAt").GetDateTimeOffset();
             return new YouTubeVideo(
                 videoId,
@@ -134,15 +120,13 @@ namespace RSSFeed.Server.Services
                 snippet.TryGetProperty("description", out var desc) ? desc.GetString() : null,
                 PickThumbnail(thumbnails),
                 published.UtcDateTime,
-                snippet.GetProperty("channelTitle").GetString(),
-                duration
-                );
+                snippet.TryGetProperty("videoOwnerChannelTitle", out var owner) ? owner.GetString() : snippet.TryGetProperty("channelTitle", out var channelTitle) ? channelTitle.GetString() : null,
+                ParseDuration(item)
+            );
         }
 
         public async Task<List<YouTubeVideo>> GetLatestVideosAsync(string uploadsPlaylistId, CancellationToken cancellationToken)
         {
-            TimeSpan? duration = null;
-
             var root = await GetAsync($"playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={Uri.EscapeDataString(uploadsPlaylistId)}", cancellationToken);
 
             var videos = new List<YouTubeVideo>();
@@ -156,18 +140,6 @@ namespace RSSFeed.Server.Services
                     continue;
                 }
 
-                if (item.TryGetProperty("contentDetails", out var contentDetails) && contentDetails.TryGetProperty("duration", out var dur) && dur.GetString() is { Length: > 0 } iso)
-                {
-                    try
-                    {
-                        duration = System.Xml.XmlConvert.ToTimeSpan(iso);
-                    }
-                    catch (FormatException)
-                    {
-                        Console.WriteLine($"Failed to parse duration '{iso}' for video");
-                    }
-                }
-
                 var published = item.GetProperty("contentDetails").TryGetProperty("videoPublishedAt", out var publishedAt) 
                     ? publishedAt.GetDateTimeOffset() 
                     : snippet.GetProperty("publishedAt").GetDateTimeOffset();
@@ -178,11 +150,27 @@ namespace RSSFeed.Server.Services
                     snippet.TryGetProperty("description", out var desc) ? desc.GetString() : null,
                     PickThumbnail(thumbnails),
                     published.UtcDateTime,
-                    snippet.GetProperty("channelTitle").GetString(),
-                    duration
+                    snippet.TryGetProperty("channelTitle", out var channelTitle) ? channelTitle.GetString() : null
+                    //duration
                     ));
             }
-            return videos;
+
+            if (videos.Count == 0)
+            {
+                return videos;
+            }
+
+            try
+            {
+                var durations = await GetDurationsAsync(videos.Select(v => v.VideoId), cancellationToken);
+                return videos.Select(v => durations.TryGetValue(v.VideoId, out var d) ? v with { Duration = d } : v).ToList();
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to fetch video durations: {ex.Message}");
+                return videos; // Return videos without durations if the API call fails
+            }
         }
 
         private static string? PickThumbnail(JsonElement thumbnails)
@@ -206,6 +194,51 @@ namespace RSSFeed.Server.Services
                 }
             }
             return null;
+        }
+        private static TimeSpan? ParseDuration(JsonElement video)
+        {
+            if (video.TryGetProperty("contentDetails", out var contentDetails) && contentDetails.TryGetProperty("duration", out var dur) && dur.GetString() is { Length: > 0 } iso)
+            {
+                try
+                {
+                    return System.Xml.XmlConvert.ToTimeSpan(iso);
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine($"Failed to parse duration '{iso}' for video {video.GetProperty("contentDetails").GetProperty("videoId").GetString()}");
+                }
+            }
+            return null;
+        }
+
+        private async Task<Dictionary<string, TimeSpan>> GetDurationsAsync(IEnumerable<string> videoIds, CancellationToken cancellationToken)
+        {
+            var result = new Dictionary<string, TimeSpan>();
+            foreach (var batch in videoIds.Distinct().Chunk(50))
+            {
+                var ids = string.Join(',', batch.Select(Uri.EscapeDataString));
+                var root = await GetAsync($"videos?part=contentDetails&id={ids}", cancellationToken);
+
+                if (!root.TryGetProperty("items", out var items) || items.GetArrayLength() == 0)
+                {
+                    continue;
+                }
+                foreach (var item in items.EnumerateArray())
+                {
+                    if (item.TryGetProperty("id", out var id) && id.GetString() is { } videoId && ParseDuration(item) is { } duration)
+                    {
+                        try
+                        {
+                            result[videoId] = duration;
+                        }
+                        catch (FormatException)
+                        {
+                            Console.WriteLine($"Failed to parse duration '{duration}' for video {videoId}");
+                        }
+                    }
+                }
+            }
+            return result;
         }
         private async Task<JsonElement> GetAsync(string relativeUrl, CancellationToken cancellationToken)
         {

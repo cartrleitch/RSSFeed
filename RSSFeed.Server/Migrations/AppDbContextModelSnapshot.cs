@@ -78,6 +78,9 @@ namespace RSSFeed.Server.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("integer");
+
                     b.Property<string>("FeedGuid")
                         .IsRequired()
                         .HasColumnType("text");

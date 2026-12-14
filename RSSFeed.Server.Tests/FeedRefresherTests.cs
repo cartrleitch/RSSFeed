@@ -114,7 +114,7 @@ public class FeedRefresherTests
 
         await MakeSut(db, req =>
         {
-            requested = req.RequestUri!.ToString();
+            requested ??= req.RequestUri!.ToString();
             return TestHelpers.Ok("""
             {"items":[{"snippet":{"title":"V","publishedAt":"2026-01-01T00:00:00Z",
               "thumbnails":{"high":{"url":"t"}}},"contentDetails":{"videoId":"vid1"}}]}

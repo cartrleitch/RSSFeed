@@ -50,6 +50,7 @@ namespace RSSFeed.Server.Services
                 Description = v.Description,
                 ThumbnailUrl = v.ThumbnailUrl,
                 PubDate = v.PublishedAt,
+                DurationSeconds = v.Duration.HasValue ? (int)v.Duration.Value.TotalSeconds : null,
                 FeedGuid = $"yt:video:{v.VideoId}",
             });
 
