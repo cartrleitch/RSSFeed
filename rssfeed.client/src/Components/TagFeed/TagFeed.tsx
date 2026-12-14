@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import RSSItemGrid from "../RSSItemGrid/RSSItemGrid";
 import AddRSSItem from "../AddRSSItem/AddRSSItem";
@@ -45,12 +45,6 @@ export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
       }
     }
   };
-  const visibleItems = useMemo(() => {
-    const taggedItems = new Set(
-      itemTags.filter((x) => x.tagId === selectedTagId).map((x) => x.rssItemId),
-    );
-    return rssItems.filter((item) => taggedItems.has(item.id ?? -1));
-  }, [itemTags, rssItems, selectedTagId]);
 
   const pageTitle = selectedTagId === null ? "Home" : (selectedTag?.name ?? "");
   return (
@@ -68,7 +62,7 @@ export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
         </div>
         <AddRSSItem onAdded={loadAll} />
       </header>
-      <RSSItemGrid rssItems={visibleItems} />
+      <RSSItemGrid rssItems={rssItems} />
     </main>
   );
 }

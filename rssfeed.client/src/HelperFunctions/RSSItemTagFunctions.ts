@@ -63,6 +63,7 @@ export default function useRSSItemTagFunctions() {
     try {
       const response = await apiFetch(`/api/rssitemtags/${id}`, {
         method: "DELETE",
+        keepalive: true,
       });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);

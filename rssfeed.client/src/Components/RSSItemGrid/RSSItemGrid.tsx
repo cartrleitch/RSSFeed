@@ -15,6 +15,8 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
   const [range, setRange] = useState("all");
   const [cutoff, setCutoff] = useState<number | null>(null);
   const [newestFirst, setNewestFirst] = useState(true);
+  const [showShorts, setShowShorts] = useState(true);
+  const [searchContent, setSearchContent] = useState("");
   function handleRangeChange(key: string) {
     const days = RANGES.find((r) => r.key === key)?.days ?? null;
     setRange(key);
@@ -22,18 +24,51 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
   }
 
   const visibleItems = useMemo(() => {
-    return rssItems
+    let filteredRssItems = rssItems
       .filter((i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff)
+      .filter(
+        (i) =>
+          i.title.toLowerCase().includes(searchContent.toLowerCase()) ||
+          i.description.toLowerCase().includes(searchContent.toLowerCase()) ||
+          i.author == undefined ||
+          i.author.toLowerCase().includes(searchContent.toLowerCase()) ||
+          i.link == undefined ||
+          i.link.toLowerCase().includes(searchContent.toLowerCase()),
+      )
       .sort((a, b) => {
         const diff =
           new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
         return newestFirst ? -diff : diff;
       });
-  }, [rssItems, cutoff, newestFirst]);
+    if (!showShorts) {
+      filteredRssItems = filteredRssItems.filter(
+        (i) =>
+          i.durationSeconds === null ||
+          i.durationSeconds === undefined ||
+          i.durationSeconds > 180,
+      );
+    }
+    return filteredRssItems;
+  }, [rssItems, cutoff, newestFirst, showShorts, searchContent]);
 
   return (
     <>
       <div className="rss-toolbar">
+        <input
+          type="text"
+          placeholder="Search..."
+          className="rss-search"
+          value={searchContent}
+          onChange={(e) => setSearchContent(e.target.value)}
+        />
+        <label>
+          {`Show Shorts (<3 min)`}
+          <input
+            type="checkbox"
+            checked={showShorts}
+            onChange={(e) => setShowShorts(e.target.checked)}
+          ></input>
+        </label>
         <label>
           Uploaded
           <select
