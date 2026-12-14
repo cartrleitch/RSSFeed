@@ -9,10 +9,11 @@ import type IRSSItem from "../../Interfaces/RSSItemInterface";
 import "./TagFeed.css";
 export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
   const { getRSSItemsByTagId } = useRSSItemTagFunctions();
-  const { deleteTag } = useTagFunctions();
+  const { deleteTag, updateTag } = useTagFunctions();
   const { tagId } = useParams();
   const { tags, itemTags } = useTags();
   const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
+  const [editingTag, setEditingTag] = useState(false);
   const selectedTag = tags.find((tag) => tag.id === tagId);
   const selectedTagId = tagId ?? null;
 
@@ -45,14 +46,49 @@ export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
     }
   };
 
+  const handleUpdateTag = async (newName: string) => {
+    console.log("Updating tag with new name:", newName);
+    if (selectedTagId !== null) {
+      if (await updateTag(selectedTagId, newName)) {
+        setEditingTag(false);
+        await loadAll();
+      }
+    }
+  };
+
   const pageTitle = selectedTagId === null ? "Home" : (selectedTag?.name ?? "");
   return (
     <main className="app-main" aria-labelledby="tableLabel">
       <header className="page-header">
         <div className="page-heading">
-          <h1 id="tableLabel" className="page-title">
-            {pageTitle}
-          </h1>
+          <div className="page-title-container">
+            {editingTag && selectedTag?.name != "Saved" ? (
+              <input
+                type="text"
+                className="tag-title-input"
+                defaultValue={selectedTag?.name}
+                autoFocus
+                aria-label="tag name"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    handleUpdateTag((e.target as HTMLInputElement).value);
+                  }
+                  if (e.key === "Escape") {
+                    setEditingTag(false);
+                  }
+                }}
+                onBlur={() => setEditingTag(false)}
+              />
+            ) : (
+              <h1
+                id="tableLabel"
+                className="page-title editable-page-title"
+                onClick={() => setEditingTag(true)}
+              >
+                {pageTitle}
+              </h1>
+            )}
+          </div>
           {selectedTag?.name != "Saved" && (
             <button className="tag-delete" onClick={handleDeleteTag}>
               Delete

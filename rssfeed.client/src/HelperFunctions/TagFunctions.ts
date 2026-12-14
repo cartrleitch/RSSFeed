@@ -43,6 +43,25 @@ export default function useTagFunctions() {
     }
   }, []);
 
+  const updateTag = useCallback(async (id: string, tagName: string) => {
+    try {
+      const response = await apiFetch(`/api/tags/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: tagName }),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return true;
+    } catch (error) {
+      console.error(`Error updating tag with id ${id}:`, error);
+      return false;
+    }
+  }, []);
+
   const deleteTag = useCallback(async (id: string) => {
     try {
       const response = await apiFetch(`/api/tags/${id}`, {
@@ -62,6 +81,7 @@ export default function useTagFunctions() {
     getTags,
     getTagById,
     createTag,
+    updateTag,
     deleteTag,
   };
 }
