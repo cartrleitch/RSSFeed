@@ -4,6 +4,16 @@ import SaveButton from "../SaveButton/SaveButton";
 import "./RSSItem.css";
 
 export default function RSSItem({ item }: { item: IRSSItem }) {
+  function formatDuration(durationSeconds: number): string {
+    const hours = Math.floor(durationSeconds / 3600);
+    const minutes = Math.floor((durationSeconds % 3600) / 60);
+    const seconds = Math.floor(durationSeconds % 60);
+    const formattedHours = hours > 0 ? `${hours}:` : "";
+    const formattedMinutes =
+      minutes < 10 && hours > 0 ? `0${minutes}:` : `${minutes}:`;
+    const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
+    return `${formattedHours}${formattedMinutes}${formattedSeconds}`;
+  }
   return (
     <article key={item.id} className="rss-card">
       <a
@@ -17,6 +27,13 @@ export default function RSSItem({ item }: { item: IRSSItem }) {
         ) : (
           <div className="rss-thumb-placeholder" />
         )}
+
+        {item.durationSeconds !== undefined &&
+          item.durationSeconds !== null && (
+            <span className="rss-duration">
+              {formatDuration(item.durationSeconds)}
+            </span>
+          )}
       </a>
       <div className="rss-body">
         <h2 className="rss-title">
