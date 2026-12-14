@@ -29,7 +29,7 @@ jobs:
 
       - name: Client format check
         working-directory: rssfeed.client
-        run: npx prettier --check "src/**/*.{ts,tsx,js,jsx,css}""
+        run: npx prettier --check "src/**/*.{ts,tsx,js,jsx,css}"
 
       - name: Build server (also builds client)
         run: dotnet build RSSFeed.Server/RSSFeed.Server.csproj -c Release
