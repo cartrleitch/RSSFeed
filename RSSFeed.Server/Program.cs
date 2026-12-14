@@ -5,7 +5,7 @@ using RSSFeed.Server.Services;
 using Microsoft.Extensions.Http.Resilience;
 using Polly.Timeout;
 using System.Net;
-using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Identity; 
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,7 +47,8 @@ builder.Services.AddIdentityApiEndpoints<ApplicationUser>(o =>
     o.Password.RequiredLength = 10;
 }).AddEntityFrameworkStores<AppDbContext>();
 
-//builder.Services.AddTransient<IEmailSender<ApplicationUser>, SmtpEmailSender>();
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.AddTransient<IEmailSender<ApplicationUser>, SmtpEmailSender>();
 builder.Services.AddAuthorization();
 
 builder.Services.Configure<YouTubeOptions>(builder.Configuration.GetSection("YouTube"));

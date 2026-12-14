@@ -18,6 +18,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<RSSItem>().HasIndex(i => new { i.FeedId, i.FeedGuid }).IsUnique();
         modelBuilder.Entity<RSSItem>().HasIndex(i => i.FeedGuid).IsUnique().HasFilter("\"FeedId\" IS NULL");
 
