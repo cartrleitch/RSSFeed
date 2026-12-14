@@ -1,0 +1,136 @@
+.profile-body {
+  --danger: #dc2626;
+  --success: #16a34a;
+  margin-top: 24px;
+  padding: 0 24px; /* lines up with .page-header */
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+@media (prefers-color-scheme: dark) {
+  .profile-body {
+    --danger: #f87171;
+    --success: #4ade80;
+  }
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.profile-card h2 {
+  margin: 0;
+}
+
+.profile-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.profile-value {
+  font-size: 16px;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+.profile-input {
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.profile-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.profile-hint {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.profile-error,
+.profile-success {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  white-space: pre-line; /* readError joins multiple messages with newlines */
+  border-radius: 8px;
+}
+
+.profile-error {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+}
+
+.profile-success {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+}
+
+.profile-button {
+  align-self: flex-start;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    transform 0.1s ease;
+}
+
+.profile-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.profile-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.profile-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

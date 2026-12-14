@@ -2,12 +2,17 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class TagsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    private IQueryable<Tag> MyTags => _context.Tags.Where(t => t.UserId == UserId);
     public TagsController(AppDbContext context)
     {
         _context = context;
@@ -17,14 +22,33 @@ public class TagsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Tag>>> GetTag()
     {
-        return await _context.Tags.ToListAsync();
+        if (!await MyTags.AnyAsync(t => t.Name == "Saved"))
+        {
+            var saved = new Tag { Name = "Saved", UserId = UserId };
+            _context.Tags.Add(saved);
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Ignore if the "Saved" tag already exists due to a race condition
+                _context.Entry(saved).State = EntityState.Detached;
+                if (!await MyTags.AnyAsync(t => t.Name == "Saved"))
+                {
+                    throw;
+                }
+            }
+        }
+
+        return await MyTags.ToListAsync();
     }
 
     // GET: api/tags/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Tag>> GetTag(int id)
     {
-        var tag = await _context.Tags.FindAsync(id);
+        var tag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
 
         if (tag == null)
         {
@@ -37,30 +61,26 @@ public class TagsController : ControllerBase
     // PUT: api/Tag/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutTag(int? id, Tag tag)
+    public async Task<IActionResult> PutTag(int? id, TagRequest tagRequest)
     {
-        if (id != tag.Id)
+       var name = tagRequest.Name?.Trim();
+        if (string.IsNullOrEmpty(name))
         {
-            return BadRequest();
+            return BadRequest("Tag name cannot be empty.");
         }
 
-        _context.Entry(tag).State = EntityState.Modified;
+        var existingTag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
+        if (existingTag == null)
+        {
+            return NotFound();
+        }
+        if (await MyTags.AnyAsync(t => t.Name.ToLower() == name.ToLower() && t.Id != id))
+        {
+            return Conflict("A tag with the same name already exists.");
+        }
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!TagExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
+        existingTag.Name = name;
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
@@ -68,21 +88,21 @@ public class TagsController : ControllerBase
     // POST: api/Tag
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Tag>> PostTag(Tag tag)
+    public async Task<ActionResult<Tag>> PostTag(TagRequest tagRequest)
     {
-        var name = tag.Name?.Trim();
+        var name = tagRequest.Name?.Trim();
         if (string.IsNullOrEmpty(name))
         {
             return BadRequest("Tag name cannot be empty.");
         }
 
-        var existingTag = await _context.Tags.FirstOrDefaultAsync(t => t.Name.ToLower() == name.ToLower());
+        var existingTag = await MyTags.FirstOrDefaultAsync(t => t.Name.ToLower() == name.ToLower());
         if (existingTag != null)
         {
             return existingTag;
         }
 
-        var newTag = new Tag { Name = name };
+        var newTag = new Tag { Name = name, UserId = UserId };
 
         _context.Tags.Add(newTag);
         await _context.SaveChangesAsync();
@@ -94,7 +114,7 @@ public class TagsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTag(int? id)
     {
-        var tag = await _context.Tags.FindAsync(id);
+        var tag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
         if (tag == null)
         {
             return NotFound();
@@ -108,6 +128,7 @@ public class TagsController : ControllerBase
             SELECT * FROM "RSSItems"
             WHERE "FeedId" IS NULL
               AND "Id" IN (SELECT "RSSItemId" FROM "RSSItemTags" WHERE "TagId" = {tag.Id})
+              AND "UserId" = {UserId}
             FOR UPDATE
             """)
         : _context.RSSItems.Where(item => item.FeedId == null && _context.RSSItemTags.Any(t => t.RSSItemId == item.Id && t.TagId == tag.Id));
@@ -127,10 +148,5 @@ public class TagsController : ControllerBase
         await transaction.CommitAsync();
 
         return NoContent();
-    }
-
-    private bool TagExists(int? id)
-    {
-        return _context.Tags.Any(e => e.Id == id);
     }
 }

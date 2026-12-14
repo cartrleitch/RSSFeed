@@ -67,11 +67,6 @@ namespace RSSFeed.Server.Services
             var reader = XmlReader.Create(stream, new XmlReaderSettings { Async = true });
             var syndicationFeed = SyndicationFeed.Load(reader);
 
-            var existingGuids = await db.RSSItems
-                .Where(item => item.FeedId == feed.Id)
-                .Select(item => item.FeedGuid)
-                .ToHashSetAsync(cancellationToken);
-
             feed.Title = syndicationFeed.Title?.Text ?? feed.Title;
             feed.Author = syndicationFeed.Authors.FirstOrDefault()?.Name ?? feed.Author;
             feed.Description = syndicationFeed.Description?.Text ?? feed.Description;
@@ -106,25 +101,7 @@ namespace RSSFeed.Server.Services
                 .DistinctBy(i => i.FeedGuid)
                 .ToList();
 
-            var guids = items.Select(i => i.FeedGuid).ToList();
-            var soloItems = await db.RSSItems
-                .Where(i => i.FeedId == null && guids.Contains(i.FeedGuid))
-                .ToDictionaryAsync(i => i.FeedGuid, cancellationToken);
-
-            var newItems = new List<RSSItem>();
-            foreach (var item in items)
-            {
-                if (soloItems.TryGetValue(item.FeedGuid, out var soloItem))
-                {
-                    soloItem.FeedId = feed.Id;
-                }
-                else
-                {
-                    newItems.Add(item);
-                }
-            }
-
-            db.RSSItems.AddRange(newItems);
+            db.RSSItems.AddRange(items);
             feed.LastFetched = DateTime.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
         }

@@ -29,8 +29,21 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__DefaultConnection: ${DefaultConnection}
       YouTube__ApiKey: ${YOUTUBE_API_KEY}
+      Email__Host: ${EMAIL_HOST}
+      Email__Port: "1025"
+      Email__UseStartTls: ${EMAIL_USE_STARTTLS:-false}
+      Email__Username: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__FromAddress: ${EMAIL_FROM}
+      Email__AppBaseUrl: ${APP_BASE_URL:-http://localhost:8080}
     ports:
       - "8080:8080"
+  
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
 volumes:
   pgdata:

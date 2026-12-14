@@ -10,6 +10,14 @@ GET {{host}}/api/tags
 ### List RSSItemTags
 GET {{host}}/api/rssitemtags
 
+### Test registering a user
+POST {{host}}/api/auth/register
+Content-Type: application/json
+{
+  "email": "ars@b.com",
+  "password": "sufficientlyL0ngPass!"
+}
+
 ### Create a solo item
 POST {{host}}/api/rssitems/from-url
 Content-Type: application/json

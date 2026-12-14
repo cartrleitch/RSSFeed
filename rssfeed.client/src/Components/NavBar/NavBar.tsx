@@ -7,8 +7,10 @@ import "./NavBar.css";
 interface NavBarProps {
   feeds: IFeed[];
   tags: ITag[];
+  onLogout?: () => void;
+  email?: string;
 }
-export default function NavBar({ feeds, tags }: NavBarProps) {
+export default function NavBar({ feeds, tags, onLogout, email }: NavBarProps) {
   return (
     <nav className="navbar" aria-label="Feeds">
       <div className="nav-logo">etc.</div>
@@ -67,9 +69,22 @@ export default function NavBar({ feeds, tags }: NavBarProps) {
       </div>
 
       <div className="nav-footer">
+        {email && (
+          <div className="nav-user" title={email}>
+            {email}
+          </div>
+        )}
         <NavLink to="/manage-feeds" className="nav-item" onClick={() => {}}>
           Manage Feeds
         </NavLink>
+        <NavLink to="/profile" className="nav-item" onClick={() => {}}>
+          Profile
+        </NavLink>
+        {onLogout && (
+          <button className="nav-logout-button" onClick={onLogout}>
+            Log out
+          </button>
+        )}
       </div>
     </nav>
   );

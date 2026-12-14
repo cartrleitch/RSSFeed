@@ -2,9 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using Polly;
 using RSSFeed.Server.Data;
 using RSSFeed.Server.Services;
+using RSSFeed.Server.Models;
 using Microsoft.Extensions.Http.Resilience;
 using Polly.Timeout;
 using System.Net;
+using Microsoft.AspNetCore.Identity;
+using System.Threading.RateLimiting;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,9 +43,36 @@ builder.Services.AddHttpClient<IFeedRefresher, FeedRefresher>(c =>
     });
 builder.Services.AddHostedService<FeedRefreshWorker>();
 
+builder.Services.AddIdentityApiEndpoints<ApplicationUser>(o =>
+{
+    o.SignIn.RequireConfirmedEmail = true;
+    o.User.RequireUniqueEmail = true;
+    o.Password.RequiredLength = 10;
+}).AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.AddTransient<IEmailSender<ApplicationUser>, SmtpEmailSender>();
+builder.Services.AddAuthorization();
+
 builder.Services.Configure<YouTubeOptions>(builder.Configuration.GetSection("YouTube"));
 builder.Services.AddHttpClient<YouTubeClient>(c => c.BaseAddress = new Uri("https://www.googleapis.com/youtube/v3/"))
     .AddStandardResilienceHandler();
+
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.ExpireTimeSpan = TimeSpan.FromDays(30);
+    o.SlidingExpiration = true;
+    o.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = 401;
+        return Task.CompletedTask;
+    };
+    o.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = 403;
+        return Task.CompletedTask;
+    };
+});
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -50,6 +81,18 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 
 builder.Services.AddScoped<SoloItemImporter>();
+
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+    {
+        PermitLimit = 5,
+        Window = TimeSpan.FromMinutes(1),
+    }));
+});
+
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
 
 var app = builder.Build();
 
@@ -69,7 +112,34 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRateLimiter();
+
+app.UseAuthentication();
 app.UseAuthorization();
+var auth = app.MapGroup("/api/auth");
+auth.MapIdentityApi<ApplicationUser>().RequireRateLimiting("auth");
+auth.MapPost("/logout", async (SignInManager<ApplicationUser> signInManager) =>
+{
+    await signInManager.SignOutAsync();
+    return Results.NoContent();
+}).RequireAuthorization();
+
+auth.MapPost("/change-password", async (ChangePasswordRequest req, ClaimsPrincipal principal, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager) =>
+{
+    var user = await userManager.GetUserAsync(principal);
+    if (user is null)
+    {
+        return Results.Unauthorized();
+    }
+    var result = await userManager.ChangePasswordAsync(user, req.CurrentPassword, req.NewPassword);
+    if (!result.Succeeded)
+    {
+        return Results.ValidationProblem(result.Errors.GroupBy(e => e.Code).ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()));
+
+    }
+    await signInManager.RefreshSignInAsync(user);
+    return Results.NoContent();
+}).RequireAuthorization().RequireRateLimiting("auth");
 
 app.MapControllers();
 

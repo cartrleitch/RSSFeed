@@ -11,6 +11,7 @@
         public string? ThumbnailUrl { get; set; }
         public int? DurationSeconds { get; set; }
         public int? FeedId { get; set; }
+        public string? UserId { get; set; }
         public DateTime PubDate { get; set; }
     }
 }
