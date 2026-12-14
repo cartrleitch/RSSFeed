@@ -172,3 +172,48 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.auth-tooltip-wrap {
+  position: relative;
+}
+
+.auth-tooltip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin-top: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
+}
+
+.auth-tooltip strong {
+  color: var(--text-h);
+}
+
+.auth-tooltip ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.auth-tooltip-wrap:hover .auth-tooltip,
+.auth-tooltip-wrap:focus-within .auth-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}

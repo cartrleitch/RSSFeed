@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Bcpg;
 using RSSFeed.Server.Data;
 using RSSFeed.Server.Models;
 

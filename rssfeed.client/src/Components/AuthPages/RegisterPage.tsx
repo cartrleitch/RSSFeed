@@ -57,18 +57,35 @@ export default function RegisterPage() {
             required
           />
         </label>
-        <label className="auth-field">
-          Password
-          <input
-            className="auth-input"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            minLength={10}
-            required
-          />
-        </label>
+        <div className="auth-tooltip-wrap">
+          <label className="auth-field">
+            Password
+            <input
+              className="auth-input"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              aria-describedby="password-requirements"
+              minLength={10}
+              required
+            />
+          </label>
+          <div
+            id="password-requirements"
+            role="tooltip"
+            className="auth-tooltip"
+          >
+            <strong>Password must have:</strong>
+            <ul>
+              <li>At least 10 characters</li>
+              <li>An uppercase letter (A–Z)</li>
+              <li>A lowercase letter (a–z)</li>
+              <li>A number (0–9)</li>
+              <li>A symbol (for example ! @ # $)</li>
+            </ul>
+          </div>
+        </div>
         {error && (
           <p className="auth-error" role="alert">
             {error}
