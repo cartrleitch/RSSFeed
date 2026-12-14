@@ -216,7 +216,7 @@ public class TagsControllerTests
     {
         await using var db = await CreateDbContextAsync();
 
-        Assert.IsInstanceOfType<NotFoundResult>(await Sut(db).DeleteTag(999));
+        Assert.IsInstanceOfType<NotFoundResult>(await Sut(db).DeleteTag(Guid.NewGuid()));
     }
 
     [TestMethod]

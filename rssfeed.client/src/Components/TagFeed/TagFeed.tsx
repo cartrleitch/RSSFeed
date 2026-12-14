@@ -13,9 +13,8 @@ export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
   const { tagId } = useParams();
   const { tags, itemTags } = useTags();
   const [rssItems, setRSSItems] = useState<IRSSItem[]>([]);
-  const selectedTag = tags.find((tag) => tag.id === Number(tagId));
-  const parsed = tagId === undefined ? null : Number(tagId);
-  const selectedTagId = parsed === null || isNaN(parsed) ? null : parsed;
+  const selectedTag = tags.find((tag) => tag.id === tagId);
+  const selectedTagId = tagId ?? null;
 
   const nav = useNavigate();
 
@@ -38,7 +37,7 @@ export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
           `Are you sure you want to delete the tag "${selectedTag?.name}"? This action cannot be undone.`,
         )
       ) {
-        if (await deleteTag(String(selectedTagId))) {
+        if (await deleteTag(selectedTagId)) {
           nav("/");
           await loadAll();
         }

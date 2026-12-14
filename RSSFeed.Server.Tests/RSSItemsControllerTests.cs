@@ -135,7 +135,7 @@ public class RSSItemsControllerTests
         var theirs = await AddTagAsync(db, "Theirs", UserB);
         var importer = Importer(db, _ => Ok(VideoJson));
 
-        var unknown = await Create(db).ImportFromUrl(new("https://youtu.be/abc", 999), importer);
+        var unknown = await Create(db).ImportFromUrl(new("https://youtu.be/abc", Guid.NewGuid()), importer);
         var foreign = await Create(db).ImportFromUrl(new("https://youtu.be/abc", theirs.Id), importer);
 
         Assert.IsInstanceOfType<BadRequestObjectResult>(unknown.Result);

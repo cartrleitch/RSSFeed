@@ -87,7 +87,7 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
     {
-        PermitLimit = 5,
+        PermitLimit = 15,
         Window = TimeSpan.FromMinutes(1),
     }));
 });

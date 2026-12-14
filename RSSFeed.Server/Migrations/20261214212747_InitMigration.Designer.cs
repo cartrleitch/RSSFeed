@@ -12,8 +12,8 @@ using RSSFeed.Server.Data;
 namespace RSSFeed.Server.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214070051_MoreAuthStuff")]
-    partial class MoreAuthStuff
+    [Migration("20261214212747_InitMigration")]
+    partial class InitMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -306,12 +306,12 @@ namespace RSSFeed.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FeedGuid")
-                        .IsUnique()
-                        .HasFilter("\"FeedId\" IS NULL");
-
                     b.HasIndex("FeedId", "FeedGuid")
                         .IsUnique();
+
+                    b.HasIndex("UserId", "FeedGuid")
+                        .IsUnique()
+                        .HasFilter("\"FeedId\" IS NULL");
 
                     b.ToTable("RSSItems");
                 });
@@ -327,8 +327,8 @@ namespace RSSFeed.Server.Migrations
                     b.Property<int>("RSSItemId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -342,11 +342,9 @@ namespace RSSFeed.Server.Migrations
 
             modelBuilder.Entity("RSSFeed.Server.Models.Tag", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -358,7 +356,7 @@ namespace RSSFeed.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("UserId", "Name")
                         .IsUnique();
 
                     b.ToTable("Tags");
@@ -375,12 +373,18 @@ namespace RSSFeed.Server.Migrations
                     b.Property<int>("FeedId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserFeed");
+                    b.HasIndex("FeedId");
+
+                    b.HasIndex("UserId", "FeedId")
+                        .IsUnique();
+
+                    b.ToTable("UserFeeds");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -434,6 +438,14 @@ namespace RSSFeed.Server.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RSSFeed.Server.Models.RSSItem", b =>
+                {
+                    b.HasOne("RSSFeed.Server.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("RSSFeed.Server.Models.RSSItemTag", b =>
                 {
                     b.HasOne("RSSFeed.Server.Models.RSSItem", null)
@@ -445,6 +457,30 @@ namespace RSSFeed.Server.Migrations
                     b.HasOne("RSSFeed.Server.Models.Tag", null)
                         .WithMany()
                         .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSSFeed.Server.Models.Tag", b =>
+                {
+                    b.HasOne("RSSFeed.Server.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSSFeed.Server.Models.UserFeed", b =>
+                {
+                    b.HasOne("RSSFeed.Server.Models.Feed", null)
+                        .WithMany()
+                        .HasForeignKey("FeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RSSFeed.Server.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

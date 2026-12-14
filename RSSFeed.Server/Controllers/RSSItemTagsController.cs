@@ -59,7 +59,7 @@ public class RSSItemTagsController : ControllerBase
 
     // GET: api/RSSItemTag/tag/5
     [HttpGet("tag/{tagId}")]
-    public async Task<ActionResult<IEnumerable<RSSItemTag>>> GetRSSItemTagsByTagId(int tagId)
+    public async Task<ActionResult<IEnumerable<RSSItemTag>>> GetRSSItemTagsByTagId(Guid tagId)
     {
         var rssItemTags = await MyLinks.Where(t => t.TagId == tagId).ToListAsync();
         if (rssItemTags == null || rssItemTags.Count == 0)
@@ -71,7 +71,7 @@ public class RSSItemTagsController : ControllerBase
 
     // GET: api/RSSItemTag/tag/5/rssitems
     [HttpGet("tag/{tagId}/rssitems")]
-    public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItemsByTagId(int tagId)
+    public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItemsByTagId(Guid tagId)
     {
         return await MyLinks
         .Where(t => t.TagId == tagId)

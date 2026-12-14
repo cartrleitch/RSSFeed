@@ -76,7 +76,7 @@ public class SoloItemImporterTests
         var sut = Create(db, new StubHandler(_ => TestHelpers.Ok(VideoJson)));
         var tag = await TestHelpers.AddTagAsync(db, "Saved");
 
-        var item = await sut.ImportAsync(Url, 1, UserId, CancellationToken.None);
+        var item = await sut.ImportAsync(Url, tag.Id, UserId, CancellationToken.None);
         await sut.ImportAsync(Url, tag.Id, UserId, CancellationToken.None);
 
         var link = await db.RSSItemTags.SingleAsync();
@@ -97,7 +97,7 @@ public class SoloItemImporterTests
         await sut.ImportAsync(Url, tag.Id, UserId, CancellationToken.None);
 
         Assert.AreEqual(1, handler.Requests.Count);
-        Assert.AreEqual(tag.Id, await db.RSSItemTags.CountAsync());
+        Assert.AreEqual(1, await db.RSSItemTags.CountAsync());
     }
 
     [TestMethod]

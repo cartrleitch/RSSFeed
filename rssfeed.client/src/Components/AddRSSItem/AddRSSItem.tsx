@@ -11,8 +11,7 @@ export default function AddRSSItem({
   const [submitting, setSubmitting] = useState(false);
   const { createSoloRSSItem } = useRSSItemFunctions();
   const { tagId } = useParams();
-  const parsed = tagId === undefined ? null : Number(tagId);
-  const selectedTagId = parsed === null || isNaN(parsed) ? null : parsed;
+  const selectedTagId = tagId ?? null;
 
   async function handleSubmit(e: React.SyntheticEvent) {
     e.preventDefault();

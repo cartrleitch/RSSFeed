@@ -6,7 +6,7 @@ namespace RSSFeed.Server.Services
 {
     public class SoloItemImporter(AppDbContext context, YouTubeClient youTube)
     {
-        public async Task<RSSItem?> ImportAsync(string url, int? tagId, string userId, CancellationToken cancellationToken)
+        public async Task<RSSItem?> ImportAsync(string url, Guid? tagId, string userId, CancellationToken cancellationToken)
         {
             if (!YouTubeClient.TryParseVideoLink(url, out var videoId) || videoId is null)
             {

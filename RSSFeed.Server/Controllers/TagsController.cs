@@ -46,7 +46,7 @@ public class TagsController : ControllerBase
 
     // GET: api/tags/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Tag>> GetTag(int id)
+    public async Task<ActionResult<Tag>> GetTag(Guid id)
     {
         var tag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
 
@@ -61,7 +61,7 @@ public class TagsController : ControllerBase
     // PUT: api/Tag/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutTag(int? id, TagRequest tagRequest)
+    public async Task<IActionResult> PutTag(Guid id, TagRequest tagRequest)
     {
        var name = tagRequest.Name?.Trim();
         if (string.IsNullOrEmpty(name))
@@ -112,7 +112,7 @@ public class TagsController : ControllerBase
 
     // DELETE: api/Tag/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteTag(int? id)
+    public async Task<IActionResult> DeleteTag(Guid id)
     {
         var tag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
         if (tag == null)

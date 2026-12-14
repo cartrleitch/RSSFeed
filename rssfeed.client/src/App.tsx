@@ -124,7 +124,7 @@ export default function App() {
       prev.some((x) => x.id === created.id) ? prev : [...prev, created],
     );
 
-  const toggleTag = async (itemId: number, tagId: number) => {
+  const toggleTag = async (itemId: number, tagId: string) => {
     const existing = itemTags.find(
       (x) => x.rssItemId === itemId && x.tagId === tagId,
     );

@@ -5,7 +5,7 @@ import type IRSSItemTag from "./Interfaces/RSSItemTagInterface";
 export interface TagsContextValue {
   tags: ITag[];
   itemTags: IRSSItemTag[];
-  toggleTag: (itemId: number, tagId: number) => Promise<void>;
+  toggleTag: (itemId: number, tagId: string) => Promise<void>;
   createAndAssign: (itemId: number, name: string) => Promise<void>;
 }
 

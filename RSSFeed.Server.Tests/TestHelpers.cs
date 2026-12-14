@@ -100,7 +100,7 @@ namespace RSSFeed.Server.Tests
             return item;
         }
 
-        public static async Task<RSSItemTag> AddItemTagAsync(AppDbContext db, int itemId, int tagId)
+        public static async Task<RSSItemTag> AddItemTagAsync(AppDbContext db, int itemId, Guid tagId)
         {
             var link = new RSSItemTag { RSSItemId = itemId, TagId = tagId };
             db.RSSItemTags.Add(link);

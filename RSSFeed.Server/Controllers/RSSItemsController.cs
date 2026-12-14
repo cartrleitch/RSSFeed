@@ -12,7 +12,7 @@ using System.Security.Claims;
 public class RSSItemsController : ControllerBase
 {
     private readonly AppDbContext _context;
-    public record ImportItemRequest(string Url, int? TagId);
+    public record ImportItemRequest(string Url, Guid? TagId);
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private IQueryable<RSSItem> VisibleItems => _context.RSSItems.Where(i => 
     (i.FeedId != null && _context.UserFeeds.Any(uf => uf.FeedId == i.FeedId && uf.UserId == UserId)) 
