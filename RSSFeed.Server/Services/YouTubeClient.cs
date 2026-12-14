@@ -61,15 +61,15 @@ namespace RSSFeed.Server.Services
                 videoId = id;
                 return true;
             }
-            var parts = uri.AbsolutePath.Trim('/').Split('/');
-            if (parts.Length >= 2 && parts[0] == "watch")
-            {
-                videoId = parts[1];
-                return true;
-            }
-            if (parts.Length >= 1)
+            var parts = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (uri.Host.EndsWith("youtu.be") && parts.Length >= 1)
             {
                 videoId = parts[0];
+                return true;
+            }
+            if (parts.Length >= 2 && parts[0] is "shorts" or "embed" or "live")
+            {
+                videoId = parts[1];
                 return true;
             }
             return false;
@@ -205,7 +205,7 @@ namespace RSSFeed.Server.Services
                 }
                 catch (FormatException)
                 {
-                    Console.WriteLine($"Failed to parse duration '{iso}' for video {video.GetProperty("contentDetails").GetProperty("videoId").GetString()}");
+                    Console.WriteLine($"Failed to parse duration.");
                 }
             }
             return null;
@@ -227,14 +227,7 @@ namespace RSSFeed.Server.Services
                 {
                     if (item.TryGetProperty("id", out var id) && id.GetString() is { } videoId && ParseDuration(item) is { } duration)
                     {
-                        try
-                        {
-                            result[videoId] = duration;
-                        }
-                        catch (FormatException)
-                        {
-                            Console.WriteLine($"Failed to parse duration '{duration}' for video {videoId}");
-                        }
+                        result[videoId] = duration;
                     }
                 }
             }

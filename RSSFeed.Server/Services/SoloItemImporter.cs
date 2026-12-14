@@ -16,7 +16,7 @@ namespace RSSFeed.Server.Services
             await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
             var guid = $"yt:video:{videoId}";
-            var item = await context.RSSItems.FirstOrDefaultAsync(i => i.FeedGuid == guid, cancellationToken);
+            var item = await context.RSSItems.FirstOrDefaultAsync(i => i.FeedId == null && i.FeedGuid == guid, cancellationToken);
 
             if (item is null)
             {

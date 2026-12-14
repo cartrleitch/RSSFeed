@@ -35,4 +35,22 @@ public sealed class YouTubeLinkTests
     [TestMethod]
     public void TryParseLink_RejectsOtherVideoSites() =>
         Assert.IsFalse(YouTubeClient.TryParseVideoLink("https://vimeo.com/123456", out _));
+
+    [TestMethod]
+    [DataRow("https://www.youtube.com/shorts/abc123", "abc123")]
+    [DataRow("https://www.youtube.com/embed/abc123", "abc123")]
+    [DataRow("https://www.youtube.com/watch?v=abc123&list=PL1", "abc123")]
+    public void TryParseVideoLink_RecognizesOtherVideoForms(string link, string expected)
+    {
+        Assert.IsTrue(YouTubeClient.TryParseVideoLink(link, out var id));
+        Assert.AreEqual(expected, id);
+    }
+
+    [TestMethod]
+    [DataRow("https://www.youtube.com/@CreepPodcast")]
+    [DataRow("https://www.youtube.com/channel/UC123")]
+    [DataRow("https://www.youtube.com/")]
+    [DataRow("not a url")]
+    public void TryParseVideoLink_RejectsNonVideoLinks(string link) =>
+        Assert.IsFalse(YouTubeClient.TryParseVideoLink(link, out _));
 }

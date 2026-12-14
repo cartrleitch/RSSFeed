@@ -135,4 +135,22 @@ public class FeedRefresherTests
         await Assert.ThrowsExactlyAsync<HttpRequestException>(() =>
             MakeSut(db, _ => TestHelpers.Ok("""{"items":[]}""")).RefreshAsync(feed, CancellationToken.None));
     }
+
+    [TestMethod]
+    public async Task RefreshAsync_YouTube_StoresDurationSeconds()
+    {
+        await using var db = await TestHelpers.CreateDbContextAsync();
+        var feed = new Feed { Link = "https://www.youtube.com/channel/UCabc", Title = "Existing", Author = "Me" };
+        db.Feeds.Add(feed); await db.SaveChangesAsync();
+
+        await MakeSut(db, req => req.RequestUri!.AbsolutePath.EndsWith("/playlistItems")
+            ? TestHelpers.Ok("""
+          {"items":[{"snippet":{"title":"V","publishedAt":"2026-01-01T00:00:00Z",
+            "thumbnails":{"high":{"url":"t"}}},"contentDetails":{"videoId":"vid1"}}]}
+          """)
+            : TestHelpers.Ok("""{"items":[{"id":"vid1","contentDetails":{"duration":"PT2M5S"}}]}"""))
+            .RefreshAsync(feed, CancellationToken.None);
+
+        Assert.AreEqual(125, (await db.RSSItems.SingleAsync()).DurationSeconds);
+    }
 }
