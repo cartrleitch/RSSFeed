@@ -14,7 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<RSSItem>().HasIndex(f => new { f.FeedId, f.FeedGuid }).IsUnique();
+        modelBuilder.Entity<RSSItem>().HasIndex(i => i.FeedGuid).IsUnique().HasFilter("\"FeedId\" IS NULL");
 
         modelBuilder.Entity<Tag>().HasIndex(t => t.Name).IsUnique();
         modelBuilder.Entity<Tag>().HasData(new Tag { Id = 1, Name = "Saved" });

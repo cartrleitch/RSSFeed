@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Services;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -9,6 +10,7 @@ public class RSSItemsController : ControllerBase
 {
     private readonly AppDbContext _context;
     public record CreateItemRequest(string Title, string Link, string? Description, string? ThumbnailUrl, int? TagId);
+    public record ImportItemRequest(string Url, int? TagId);
 
     public RSSItemsController(AppDbContext context)
     {
@@ -78,37 +80,28 @@ public class RSSItemsController : ControllerBase
         return CreatedAtAction("GetRSSItem", new { id = rssitem.Id }, rssitem);
     }
 
-    // POST: api/rssitems/solo
-    [HttpPost("solo")]
-    public async Task<ActionResult<RSSItem>> PostSoloRSSItem(CreateItemRequest request)
+    // POST: api/rssitems/from-url
+    [HttpPost("from-url")]
+    public async Task<ActionResult<RSSItem>> ImportFromUrl(ImportItemRequest request, [FromServices] SoloItemImporter importer)
     {
-        var rssitem = new RSSItem
+       try
         {
-            FeedGuid = Guid.NewGuid().ToString(),
-            Title = request.Title,
-            Link = request.Link,
-            Description = request.Description,
-            ThumbnailUrl = request.ThumbnailUrl,
-            FeedId = null,
-            PubDate = DateTime.UtcNow
-        };
-        _context.RSSItems.Add(rssitem);
-        await _context.SaveChangesAsync();
-        if (request.TagId.HasValue)
-        {
-            var tagExists = await _context.Tags.AnyAsync(t => t.Id == request.TagId.Value);
-            if (tagExists)
+            var item = await importer.ImportAsync(request.Url, request.TagId, HttpContext.RequestAborted);
+            if (item is null)
             {
-                var rssItemTag = new RSSItemTag
-                {
-                    RSSItemId = rssitem.Id,
-                    TagId = request.TagId.Value
-                };
-                _context.RSSItemTags.Add(rssItemTag);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
+            return CreatedAtAction("GetRSSItem", new { id = item.Id }, item);
+        
         }
-        return CreatedAtAction("GetRSSItem", new { id = rssitem.Id }, rssitem);
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(502, $"Error fetching data from YouTube: {ex.Message}");
+        }
     }
 
     // DELETE: api/rssitems/5
