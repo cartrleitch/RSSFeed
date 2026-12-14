@@ -155,19 +155,21 @@ public class FeedRefresherTests
     }
 
     [TestMethod]
-    public async Task RefreshAsync_AdoptsExistingSoloItem_InsteadOfDuplicating()
+    public async Task RefreshAsync_LeavesSoloItemsAlone_EvenWithSameGuid()
     {
         await using var db = await TestHelpers.CreateDbContextAsync();
         var solo = await TestHelpers.AddItemAsync(db, "g1");
-        await TestHelpers.AddItemTagAsync(db, solo.Id, 1);   
+        var tag = await TestHelpers.AddTagAsync(db, "Saved");
+        await TestHelpers.AddItemTagAsync(db, solo.Id, tag.Id);
         var feed = new Feed { Link = "https://example.com/feed.xml" };
         db.Feeds.Add(feed); await db.SaveChangesAsync();
 
         await MakeSut(db, _ => TestHelpers.Ok(Rss)).RefreshAsync(feed, CancellationToken.None);
 
-        var item = await db.RSSItems.SingleAsync();
-        Assert.AreEqual(solo.Id, item.Id);
-        Assert.AreEqual(feed.Id, item.FeedId);
+        Assert.AreEqual(2, await db.RSSItems.CountAsync());
+        var keptSolo = await db.RSSItems.SingleAsync(i => i.Id == solo.Id);
+        Assert.IsNull(keptSolo.FeedId);
+        Assert.AreEqual(TestHelpers.UserA, keptSolo.UserId);
         Assert.AreEqual(1, await db.RSSItemTags.CountAsync(t => t.RSSItemId == solo.Id));
     }
 

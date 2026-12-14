@@ -14,7 +14,7 @@ namespace RSSFeed.Server.Services
                 throw new ArgumentException("Invalid YouTube video URL.");
             }
 
-            if (tagId is not null && !await context.Tags.AnyAsync(t => t.Id == tagId, cancellationToken))
+            if (tagId is not null && !await context.Tags.AnyAsync(t => t.Id == tagId && t.UserId == userId, cancellationToken))
             {
                 throw new ArgumentException("Tag not found.");
             }
