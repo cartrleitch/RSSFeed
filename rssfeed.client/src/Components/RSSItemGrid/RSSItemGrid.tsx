@@ -24,45 +24,31 @@ export default function RSSItemGrid({ rssItems }: { rssItems: IRSSItem[] }) {
   }
 
   const visibleItems = useMemo(() => {
-    if (showShorts) {
-      return rssItems
-        .filter(
-          (i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff,
-        )
-        .filter(
-          (i) =>
-            i.title.toLowerCase().includes(searchContent.toLowerCase()) ||
-            i.description.toLowerCase().includes(searchContent.toLowerCase()) ||
-            i.author == undefined ||
-            i.author.toLowerCase().includes(searchContent.toLowerCase()),
-        )
-        .sort((a, b) => {
-          const diff =
-            new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
-          return newestFirst ? -diff : diff;
-        });
-    } else {
-      return rssItems
-        .filter(
-          (i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff,
-        )
-        .filter(
-          (i) =>
-            i.durationSeconds === null ||
-            i.durationSeconds === undefined ||
-            i.durationSeconds > 180,
-        )
-        .filter(
-          (i) =>
-            i.title.toLowerCase().includes(searchContent.toLowerCase()) ||
-            i.description.toLowerCase().includes(searchContent.toLowerCase()),
-        )
-        .sort((a, b) => {
-          const diff =
-            new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
-          return newestFirst ? -diff : diff;
-        });
+    let filteredRssItems = rssItems
+      .filter((i) => cutoff === null || new Date(i.pubDate).getTime() >= cutoff)
+      .filter(
+        (i) =>
+          i.title.toLowerCase().includes(searchContent.toLowerCase()) ||
+          i.description.toLowerCase().includes(searchContent.toLowerCase()) ||
+          i.author == undefined ||
+          i.author.toLowerCase().includes(searchContent.toLowerCase()) ||
+          i.link == undefined ||
+          i.link.toLowerCase().includes(searchContent.toLowerCase()),
+      )
+      .sort((a, b) => {
+        const diff =
+          new Date(a.pubDate).getTime() - new Date(b.pubDate).getTime();
+        return newestFirst ? -diff : diff;
+      });
+    if (!showShorts) {
+      filteredRssItems = filteredRssItems.filter(
+        (i) =>
+          i.durationSeconds === null ||
+          i.durationSeconds === undefined ||
+          i.durationSeconds > 180,
+      );
     }
+    return filteredRssItems;
   }, [rssItems, cutoff, newestFirst, showShorts, searchContent]);
 
   return (
