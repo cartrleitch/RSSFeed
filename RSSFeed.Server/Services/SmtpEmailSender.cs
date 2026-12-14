@@ -5,14 +5,19 @@ using Microsoft.Extensions.Options;
 using RSSFeed.Server.Data;
 using MimeKit;
 using RSSFeed.Server.Services;
+using System.Net;
 
 public class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSender<ApplicationUser>
 {
     private readonly EmailOptions _o = options.Value;
 
-    public Task SendConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) =>
-        SendAsync(email, "Confirm your Et Cetera RSS Feed account",
-            $"<p>Click <a href=\"{confirmationLink}\">here</a> to confirm your email.</p>");
+    public async Task SendConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) {
+        var uri = new UriBuilder(WebUtility.HtmlDecode(confirmationLink)) { Path = "/confirm-email" };
+        var link = WebUtility.HtmlEncode(uri.ToString());
+
+        await SendAsync(email, "Confirm your Et Cetera RSS Feed account",
+            $"<p>Click <a href=\"{link}\">here</a> to confirm your email.</p>");
+    }
 
     public Task SendPasswordResetLinkAsync(ApplicationUser user, string email, string resetLink) =>
         SendAsync(email, "Reset your password",

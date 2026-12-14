@@ -55,6 +55,22 @@ builder.Services.Configure<YouTubeOptions>(builder.Configuration.GetSection("You
 builder.Services.AddHttpClient<YouTubeClient>(c => c.BaseAddress = new Uri("https://www.googleapis.com/youtube/v3/"))
     .AddStandardResilienceHandler();
 
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.ExpireTimeSpan = TimeSpan.FromDays(30);
+    o.SlidingExpiration = true;
+    o.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = 401;
+        return Task.CompletedTask;
+    };
+    o.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = 403;
+        return Task.CompletedTask;
+    };
+});
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -83,7 +99,13 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapGroup("/api/auth").MapIdentityApi<ApplicationUser>();
+var auth = app.MapGroup("/api/auth");
+auth.MapIdentityApi<ApplicationUser>();
+auth.MapPost("/logout", async (SignInManager<ApplicationUser> signInManager) =>
+{
+    await signInManager.SignOutAsync();
+    return Results.NoContent();
+}).RequireAuthorization();
 
 app.MapControllers();
 
