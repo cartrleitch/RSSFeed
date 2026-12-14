@@ -30,7 +30,7 @@ export default function useRSSItemFunctions() {
 
   const createSoloRSSItem = useCallback(async (soloRSSItem: ISoloRSSItem) => {
     try {
-      const response = await apiFetch(`/api/rssitems`, {
+      const response = await apiFetch(`/api/rssitems/from-url`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
