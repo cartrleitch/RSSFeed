@@ -61,25 +61,20 @@ public class TagsController : ControllerBase
     // PUT: api/Tag/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutTag(int? id, Tag tag)
+    public async Task<IActionResult> PutTag(int? id, TagRequest tagRequest)
     {
-       if (id != tag.Id)
-        {
-            return BadRequest();
-        }
-
-       var name = tag.Name?.Trim();
+       var name = tagRequest.Name?.Trim();
         if (string.IsNullOrEmpty(name))
         {
             return BadRequest("Tag name cannot be empty.");
         }
 
-        var existingTag = await MyTags.FirstOrDefaultAsync(t => t.Id == tag.Id);
+        var existingTag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
         if (existingTag == null)
         {
             return NotFound();
         }
-        if (await MyTags.AnyAsync(t => t.Name.ToLower() == name.ToLower() && t.Id != tag.Id))
+        if (await MyTags.AnyAsync(t => t.Name.ToLower() == name.ToLower() && t.Id != id))
         {
             return Conflict("A tag with the same name already exists.");
         }
@@ -93,9 +88,9 @@ public class TagsController : ControllerBase
     // POST: api/Tag
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Tag>> PostTag(Tag tag)
+    public async Task<ActionResult<Tag>> PostTag(TagRequest tagRequest)
     {
-        var name = tag.Name?.Trim();
+        var name = tagRequest.Name?.Trim();
         if (string.IsNullOrEmpty(name))
         {
             return BadRequest("Tag name cannot be empty.");
