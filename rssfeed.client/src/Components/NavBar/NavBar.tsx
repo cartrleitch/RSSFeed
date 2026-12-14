@@ -71,6 +71,9 @@ export default function NavBar({ feeds, tags }: NavBarProps) {
           Manage Feeds
         </NavLink>
       </div>
+      <NavLink to="/profile" className="nav-item" onClick={() => {}}>
+        Profile
+      </NavLink>
     </nav>
   );
 }

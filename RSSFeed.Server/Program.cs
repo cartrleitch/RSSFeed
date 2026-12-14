@@ -5,6 +5,7 @@ using RSSFeed.Server.Services;
 using Microsoft.Extensions.Http.Resilience;
 using Polly.Timeout;
 using System.Net;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,6 +40,16 @@ builder.Services.AddHttpClient<IFeedRefresher, FeedRefresher>(c =>
     });
 builder.Services.AddHostedService<FeedRefreshWorker>();
 
+builder.Services.AddIdentityApiEndpoints<ApplicationUser>(o =>
+{
+    o.SignIn.RequireConfirmedEmail = true;
+    o.User.RequireUniqueEmail = true;
+    o.Password.RequiredLength = 10;
+}).AddEntityFrameworkStores<AppDbContext>();
+
+//builder.Services.AddTransient<IEmailSender<ApplicationUser>, SmtpEmailSender>();
+builder.Services.AddAuthorization();
+
 builder.Services.Configure<YouTubeOptions>(builder.Configuration.GetSection("YouTube"));
 builder.Services.AddHttpClient<YouTubeClient>(c => c.BaseAddress = new Uri("https://www.googleapis.com/youtube/v3/"))
     .AddStandardResilienceHandler();
@@ -69,7 +80,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
+app.MapGroup("/api/auth").MapIdentityApi<ApplicationUser>();
 
 app.MapControllers();
 
