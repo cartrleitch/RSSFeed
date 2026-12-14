@@ -104,6 +104,10 @@ namespace RSSFeed.Server.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FeedGuid")
+                        .IsUnique()
+                        .HasFilter("\"FeedId\" IS NULL");
+
                     b.HasIndex("FeedId", "FeedGuid")
                         .IsUnique();
 
