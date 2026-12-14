@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { useAuth } from "../../AuthContext";
+import ResendConfirmation from "./ResendConfirmation";
 import "./AuthPages.css";
 
-export default function Login() {
+export default function RegisterPage() {
   const { user, register } = useAuth();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? "/";
@@ -16,10 +17,9 @@ export default function Login() {
 
   const onSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(await register(email, password));
-    if (!error) {
-      setSent(true);
-    }
+    const err = await register(email, password);
+    setError(err);
+    if (!err) setSent(true);
   };
 
   if (sent) {
@@ -32,6 +32,7 @@ export default function Login() {
             We sent a confirmation link to <strong>{email}</strong>. Click it to
             activate your account, then log in.
           </p>
+          <ResendConfirmation email={email} />
           <p className="auth-footer">
             <Link to="/login">Back to log in</Link>
           </p>
@@ -72,6 +73,12 @@ export default function Login() {
           <p className="auth-error" role="alert">
             {error}
           </p>
+        )}
+        {error && /already taken/i.test(error) && (
+          <>
+            <p className="auth-subtitle">Haven't confirmed yet?</p>
+            <ResendConfirmation email={email} />
+          </>
         )}
         <button className="auth-button" type="submit">
           Register

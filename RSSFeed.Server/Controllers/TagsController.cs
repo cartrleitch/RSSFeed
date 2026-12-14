@@ -24,9 +24,23 @@ public class TagsController : ControllerBase
     {
         if (!await MyTags.AnyAsync(t => t.Name == "Saved"))
         {
-            _context.Tags.Add(new Tag { Name = "Saved", UserId = UserId });
-            await _context.SaveChangesAsync();
+            var saved = new Tag { Name = "Saved", UserId = UserId };
+            _context.Tags.Add(saved);
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Ignore if the "Saved" tag already exists due to a race condition
+                _context.Entry(saved).State = EntityState.Detached;
+                if (!await MyTags.AnyAsync(t => t.Name == "Saved"))
+                {
+                    throw;
+                }
+            }
         }
+
         return await MyTags.ToListAsync();
     }
 

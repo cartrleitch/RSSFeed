@@ -35,6 +35,7 @@ services:
       Email__Username: ${EMAIL_USERNAME:-}
       Email__Password: ${EMAIL_PASSWORD:-}
       Email__FromAddress: ${EMAIL_FROM}
+      Email__AppBaseUrl: ${APP_BASE_URL:-http://localhost:8080}
     ports:
       - "8080:8080"
   

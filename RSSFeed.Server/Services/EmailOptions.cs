@@ -9,5 +9,6 @@
         public string FromAddress { get; set; } = "";
         public string FromName { get; set; } = "Et Cetera RSS";
         public bool UseStartTls { get; set; } = false;
+        public string AppBaseUrl { get; set; } = "http://localhost:8080";
     }
 }

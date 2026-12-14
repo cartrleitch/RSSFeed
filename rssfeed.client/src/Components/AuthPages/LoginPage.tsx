@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { useAuth } from "../../AuthContext";
+import ResendConfirmation from "./ResendConfirmation";
+import { NOT_CONFIRMED_MESSAGE } from "../../HelperFunctions/Api";
 import "./AuthPages.css";
 
 export default function Login() {
@@ -50,9 +52,18 @@ export default function Login() {
             {error}
           </p>
         )}
+        <p>
+          {" "}
+          {error === NOT_CONFIRMED_MESSAGE && email && (
+            <ResendConfirmation email={email} />
+          )}
+        </p>
         <button className="auth-button" type="submit">
           Log in
         </button>
+        <p className="auth-footer">
+          <Link to="/forgot-password">Forgot password?</Link>
+        </p>
         <p className="auth-footer">
           <Link to="/register">Create account</Link>
         </p>

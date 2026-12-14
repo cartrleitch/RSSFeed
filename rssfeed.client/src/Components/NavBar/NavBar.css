@@ -112,6 +112,64 @@ a.nav-item {
   border-top: 1px solid var(--border);
 }
 
+.nav-user {
+  margin: 0 12px 8px;
+  padding: 4px 0 12px;
+  font-size: 13px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-logout-button {
+  --danger: #dc2626;
+  width: 85%;
+  margin-top: 8px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+
+.nav-logout-button:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.nav-logout-button:active {
+  transform: translateY(1px);
+}
+
+.nav-logout-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+.nav-logout-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nav-logout-button {
+    --danger: #f87171;
+  }
+}
+
 @media (max-width: 800px) {
   .navbar {
     flex-direction: row;
@@ -144,5 +202,10 @@ a.nav-item {
 
   .nav-titles .nav-heading {
     display: none;
+  }
+  .nav-logout-button {
+    width: auto;
+    margin-top: 0;
+    white-space: nowrap;
   }
 }

@@ -5,7 +5,7 @@ import "./AuthPages.css";
 export default function ConfirmEmail() {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<"working" | "ok" | "failed">("working");
-  const started = useRef(false); // the token is single-use; StrictMode runs effects twice in dev
+  const started = useRef(false);
 
   useEffect(() => {
     if (started.current) return;

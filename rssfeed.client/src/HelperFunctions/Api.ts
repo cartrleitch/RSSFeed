@@ -1,3 +1,5 @@
+export const NOT_CONFIRMED_MESSAGE = "Please confirm email first.";
+
 let onUnauthorized: (() => void) | undefined;
 export function setUnauthorizedHandler(fn?: () => void) {
   onUnauthorized = fn;
@@ -11,7 +13,7 @@ export async function apiFetch(input: string, init?: RequestInit) {
   });
 
   if (response.status === 401 && !input.startsWith("/api/auth")) {
-    console.log("Unauthorized request. Please check your credentials.");
+    console.log("Please check your credentials.");
     onUnauthorized?.();
   }
   return response;
@@ -30,7 +32,10 @@ export async function readError(res: Response): Promise<string> {
       return "Your account is locked. Please try again later.";
     }
     if (res.status === 401) {
-      return "Unauthorized request. Please check your credentials.";
+      return "Please check your credentials.";
+    }
+    if (res.status === 403) {
+      return "You are not authorized to perform this action.";
     }
   } catch {
     return "Something went wrong.";

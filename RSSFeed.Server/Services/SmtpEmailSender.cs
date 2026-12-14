@@ -12,8 +12,8 @@ public class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSender<Appl
     private readonly EmailOptions _o = options.Value;
 
     public async Task SendConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) {
-        var uri = new UriBuilder(WebUtility.HtmlDecode(confirmationLink)) { Path = "/confirm-email" };
-        var link = WebUtility.HtmlEncode(uri.ToString());
+        var query = new Uri(WebUtility.HtmlDecode(confirmationLink)).Query;
+        var link = $"{_o.AppBaseUrl.TrimEnd('/')}/confirm-email{query}";
 
         await SendAsync(email, "Confirm your Et Cetera RSS Feed account",
             $"<p>Click <a href=\"{link}\">here</a> to confirm your email.</p>");
@@ -23,9 +23,15 @@ public class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSender<Appl
         SendAsync(email, "Reset your password",
             $"<p>Click <a href=\"{resetLink}\">here</a> to reset your password.</p>");
 
-    public Task SendPasswordResetCodeAsync(ApplicationUser user, string email, string resetCode) =>
-        SendAsync(email, "Your password reset code", $"<p>Your code: <b>{resetCode}</b></p>");
-
+    public Task SendPasswordResetCodeAsync(ApplicationUser user, string email, string resetCode)
+    {
+        var code = WebUtility.HtmlDecode(resetCode);
+        var link = $"{_o.AppBaseUrl.TrimEnd('/')}/reset-password" +
+                   $"?email={Uri.EscapeDataString(email)}&code={Uri.EscapeDataString(code)}";
+        return SendAsync(email, "Reset your Et Cetera RSS password",
+            $"<p>Click <a href=\"{WebUtility.HtmlEncode(link)}\">here</a> to choose a new password.</p>" +
+            "<p>If you didn't request this, you can ignore this email.</p>");
+    }
     private async Task SendAsync(string to, string subject, string html)
     {
         var msg = new MimeMessage();

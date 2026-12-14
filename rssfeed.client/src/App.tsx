@@ -4,6 +4,7 @@ import NavBar from "./Components/NavBar/NavBar";
 import type IFeed from "./Interfaces/FeedInterface";
 import MainFeed from "./Components/MainFeed/MainFeed";
 import TagFeed from "./Components/TagFeed/TagFeed";
+import ProfilePage from "./Components/ProfilePage/ProfilePage";
 import ManageFeeds from "./Components/ManageFeeds/ManageFeeds";
 import useFeedFunctions from "./HelperFunctions/FeedFunctions";
 import useRSSItemFunctions from "./HelperFunctions/RSSItemFunctions";
@@ -13,6 +14,7 @@ import type IRSSItem from "./Interfaces/RSSItemInterface";
 import type ITag from "./Interfaces/TagInterface";
 import type IRSSItemTag from "./Interfaces/RSSItemTagInterface";
 import { TagsContext } from "./TagsContext";
+import { useAuth } from "./AuthContext";
 import "./App.css";
 
 export default function App() {
@@ -27,6 +29,7 @@ export default function App() {
     useRSSItemTagFunctions();
   const [itemTags, setItemTags] = useState<IRSSItemTag[]>([]);
   const { pathname } = useLocation();
+  const { logout, user } = useAuth();
 
   const pendingRemovals = useRef(new Map<number, IRSSItemTag>());
 
@@ -160,7 +163,12 @@ export default function App() {
       value={{ tags, itemTags, toggleTag, createAndAssign }}
     >
       <div className="app-layout">
-        <NavBar feeds={feeds} tags={tags} />
+        <NavBar
+          feeds={feeds}
+          tags={tags}
+          onLogout={logout}
+          email={user?.email}
+        />
         <Routes>
           <Route
             path="/"
@@ -190,6 +198,7 @@ export default function App() {
             path="/groups/:tagId"
             element={<TagFeed loadAll={loadAll} />}
           />
+          <Route path="/profile" element={<ProfilePage />} />
         </Routes>
       </div>
     </TagsContext.Provider>
