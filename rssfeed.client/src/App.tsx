@@ -1,5 +1,5 @@
-﻿import { useState, useEffect, useCallback } from "react";
-import { Route, Routes } from "react-router";
+﻿import { useState, useEffect, useCallback, useRef } from "react";
+import { Route, Routes, useLocation } from "react-router";
 import NavBar from "./Components/NavBar/NavBar";
 import type IFeed from "./Interfaces/FeedInterface";
 import MainFeed from "./Components/MainFeed/MainFeed";
@@ -26,6 +26,37 @@ export default function App() {
   const { getRSSItemTags, createRSSItemTag, deleteRSSItemTag } =
     useRSSItemTagFunctions();
   const [itemTags, setItemTags] = useState<IRSSItemTag[]>([]);
+  const { pathname } = useLocation();
+
+  const pendingRemovals = useRef(new Map<number, IRSSItemTag>());
+
+  const flushPendingRemovals = useCallback(async () => {
+    const pending = [...pendingRemovals.current.values()];
+    pendingRemovals.current.clear();
+    for (const link of pending) {
+      if (link.id !== undefined && !(await deleteRSSItemTag(String(link.id)))) {
+        setItemTags((prev) =>
+          prev.some((x) => x.id === link.id) ? prev : [...prev, link],
+        );
+      }
+    }
+  }, [deleteRSSItemTag]);
+
+  useEffect(() => {
+    return () => {
+      void flushPendingRemovals();
+    };
+  }, [pathname, flushPendingRemovals]);
+
+  useEffect(() => {
+    const onHide = () => {
+      void flushPendingRemovals();
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, [flushPendingRemovals]);
 
   const loadAll = useCallback(async () => {
     const [items, feedList, tagList, itemTagList] = await Promise.all([
@@ -95,12 +126,20 @@ export default function App() {
       (x) => x.rssItemId === itemId && x.tagId === tagId,
     );
     if (existing?.id !== undefined) {
-      setItemTags((prev) => prev.filter((x) => x !== existing)); // optimistic
-      if (!(await deleteRSSItemTag(String(existing.id)))) {
-        setItemTags((prev) => [...prev, existing]); // roll back
-      }
+      pendingRemovals.current.set(existing.id, existing);
+      setItemTags((prev) => prev.filter((x) => x.id !== existing.id));
       return;
     }
+
+    const pending = [...pendingRemovals.current.values()].find(
+      (x) => x.rssItemId === itemId && x.tagId === tagId,
+    );
+    if (pending?.id !== undefined) {
+      pendingRemovals.current.delete(pending.id);
+      addItemTag(pending);
+      return;
+    }
+
     const created = await createRSSItemTag(String(itemId), String(tagId));
     if (created) addItemTag(created);
   };
