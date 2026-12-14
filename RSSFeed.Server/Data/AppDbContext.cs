@@ -6,16 +6,14 @@ namespace RSSFeed.Server.Data;
 
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
-    public DbSet<RSSFeed.Server.Models.UserFeed> UserFeed { get; set; } = default!;
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
     public DbSet<RSSItem> RSSItems => Set<RSSItem>();
     public DbSet<Feed> Feeds => Set<Feed>();
-
     public DbSet<Tag> Tags => Set<Tag>();
-
     public DbSet<RSSItemTag> RSSItemTags => Set<RSSItemTag>();
+    public DbSet<UserFeed> UserFeeds { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,7 +27,13 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Tag>().HasOne<ApplicationUser>().WithMany()
         .HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<Tag>().HasIndex(t => new { t.UserId, t.Name }).IsUnique();
-        //modelBuilder.Entity<Tag>().HasData(new Tag { Id = 1, Name = "Saved", UserId = "system" });
+        modelBuilder.Entity<UserFeed>(e =>
+        {
+            e.HasIndex(uf => new { uf.UserId, uf.FeedId }).IsUnique();
+            e.HasOne<ApplicationUser>().WithMany().HasForeignKey(uf => uf.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Feed>().WithMany().HasForeignKey(uf => uf.FeedId).OnDelete(DeleteBehavior.Cascade);
+        }
+        );
 
         modelBuilder.Entity<RSSItemTag>(e =>
         {

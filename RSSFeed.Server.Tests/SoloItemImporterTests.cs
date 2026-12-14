@@ -15,6 +15,7 @@ public class SoloItemImporterTests
       "contentDetails":{"duration":"PT1H2M3S"}}]}
     """;
     const string Url = "https://www.youtube.com/watch?v=abc";
+    const string UserId = "user";
 
     internal static SoloItemImporter Create(Data.AppDbContext db, StubHandler h) =>
         new(db, new YouTubeClient(
@@ -27,7 +28,7 @@ public class SoloItemImporterTests
         await using var db = await TestHelpers.CreateDbContextAsync();
         var sut = Create(db, new StubHandler(_ => TestHelpers.Ok(VideoJson)));
 
-        var item = await sut.ImportAsync(Url, null, CancellationToken.None);
+        var item = await sut.ImportAsync(Url, null, UserId, CancellationToken.None);
 
         Assert.IsNotNull(item);
         var saved = await db.RSSItems.SingleAsync();
@@ -49,7 +50,7 @@ public class SoloItemImporterTests
         var handler = new StubHandler(_ => TestHelpers.Ok(VideoJson));
 
         await Assert.ThrowsExactlyAsync<ArgumentException>(
-            () => Create(db, handler).ImportAsync(url, null, CancellationToken.None));
+            () => Create(db, handler).ImportAsync(url, null, UserId, CancellationToken.None));
         Assert.AreEqual(0, handler.Requests.Count);
     }
 
@@ -60,8 +61,8 @@ public class SoloItemImporterTests
         var handler = new StubHandler(_ => TestHelpers.Ok(VideoJson));
         var sut = Create(db, handler);
 
-        var first = await sut.ImportAsync(Url, null, CancellationToken.None);
-        var second = await sut.ImportAsync("https://youtu.be/abc?si=x", null, CancellationToken.None);
+        var first = await sut.ImportAsync(Url, null, UserId, CancellationToken.None);
+        var second = await sut.ImportAsync("https://youtu.be/abc?si=x", null, UserId, CancellationToken.None);
 
         Assert.AreEqual(first!.Id, second!.Id);
         Assert.AreEqual(1, await db.RSSItems.CountAsync());
@@ -74,8 +75,8 @@ public class SoloItemImporterTests
         await using var db = await TestHelpers.CreateDbContextAsync();
         var sut = Create(db, new StubHandler(_ => TestHelpers.Ok(VideoJson)));
 
-        var item = await sut.ImportAsync(Url, 1, CancellationToken.None);
-        await sut.ImportAsync(Url, 1, CancellationToken.None);
+        var item = await sut.ImportAsync(Url, 1, UserId, CancellationToken.None);
+        await sut.ImportAsync(Url, 1, UserId, CancellationToken.None);
 
         var link = await db.RSSItemTags.SingleAsync();
         Assert.AreEqual(item!.Id, link.RSSItemId);
@@ -88,9 +89,9 @@ public class SoloItemImporterTests
         await using var db = await TestHelpers.CreateDbContextAsync();
         var handler = new StubHandler(_ => TestHelpers.Ok(VideoJson));
         var sut = Create(db, handler);
-        await sut.ImportAsync(Url, null, CancellationToken.None);
+        await sut.ImportAsync(Url, null, UserId, CancellationToken.None);
 
-        await sut.ImportAsync(Url, 1, CancellationToken.None);
+        await sut.ImportAsync(Url, 1, UserId, CancellationToken.None);
 
         Assert.AreEqual(1, handler.Requests.Count);
         Assert.AreEqual(1, await db.RSSItemTags.CountAsync());
@@ -102,7 +103,7 @@ public class SoloItemImporterTests
         await using var db = await TestHelpers.CreateDbContextAsync();
         var sut = Create(db, new StubHandler(_ => TestHelpers.Ok("""{"items":[]}""")));
 
-        Assert.IsNull(await sut.ImportAsync(Url, 1, CancellationToken.None));
+        Assert.IsNull(await sut.ImportAsync(Url, 1, UserId, CancellationToken.None));
         Assert.AreEqual(0, await db.RSSItems.CountAsync());
         Assert.AreEqual(0, await db.RSSItemTags.CountAsync());
     }
@@ -114,7 +115,7 @@ public class SoloItemImporterTests
         var sut = Create(db, new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)));
 
         await Assert.ThrowsExactlyAsync<HttpRequestException>(
-            () => sut.ImportAsync(Url, null, CancellationToken.None));
+            () => sut.ImportAsync(Url, null, UserId, CancellationToken.None));
         Assert.AreEqual(0, await db.RSSItems.CountAsync());
     }
 
@@ -129,7 +130,7 @@ public class SoloItemImporterTests
         await db.SaveChangesAsync();
         var sut = Create(db, new StubHandler(_ => TestHelpers.Ok(VideoJson)));
 
-        var item = await sut.ImportAsync(Url, null, CancellationToken.None);
+        var item = await sut.ImportAsync(Url, null, UserId, CancellationToken.None);
 
         Assert.IsNull(item!.FeedId);
         Assert.AreEqual(2, await db.RSSItems.CountAsync());

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Data;
 using RSSFeed.Server.Models;
 using RSSFeed.Server.Services;
+using System.Security.Claims;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -11,8 +12,11 @@ using RSSFeed.Server.Services;
 public class RSSItemsController : ControllerBase
 {
     private readonly AppDbContext _context;
-    public record CreateItemRequest(string Title, string Link, string? Description, string? ThumbnailUrl, int? TagId);
     public record ImportItemRequest(string Url, int? TagId);
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    private IQueryable<RSSItem> VisibleItems => _context.RSSItems.Where(i => 
+    (i.FeedId != null && _context.UserFeeds.Any(uf => uf.FeedId == i.FeedId && uf.UserId == UserId)) 
+    || (i.FeedId == null && i.UserId == UserId));
 
     public RSSItemsController(AppDbContext context)
     {
@@ -23,14 +27,14 @@ public class RSSItemsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItem()
     {
-        return await _context.RSSItems.Where(i => i.FeedId != null).ToListAsync();
+        return await VisibleItems.Where(i => i.FeedId != null).ToListAsync();
     }
 
     // GET: api/rssitems/5
     [HttpGet("{id}")]
     public async Task<ActionResult<RSSItem>> GetRSSItem(int id)
     {
-        var rssitem = await _context.RSSItems.FindAsync(id);
+        var rssitem = await VisibleItems.FirstOrDefaultAsync(i => i.Id == id);
 
         if (rssitem == null)
         {
@@ -40,55 +44,13 @@ public class RSSItemsController : ControllerBase
         return rssitem;
     }
 
-    // PUT: api/rssitems/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutRSSItem(int? id, RSSItem rssitem)
-    {
-        if (id != rssitem.Id)
-        {
-            return BadRequest();
-        }
-
-        _context.Entry(rssitem).State = EntityState.Modified;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!RSSItemExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
-    }
-
-    // POST: api/rssitems
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPost]
-    public async Task<ActionResult<RSSItem>> PostRSSItem(RSSItem rssitem)
-    {
-        _context.RSSItems.Add(rssitem);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetRSSItem", new { id = rssitem.Id }, rssitem);
-    }
-
     // POST: api/rssitems/from-url
     [HttpPost("from-url")]
     public async Task<ActionResult<RSSItem>> ImportFromUrl(ImportItemRequest request, [FromServices] SoloItemImporter importer)
     {
        try
         {
-            var item = await importer.ImportAsync(request.Url, request.TagId, HttpContext.RequestAborted);
+            var item = await importer.ImportAsync(request.Url, request.TagId, UserId, HttpContext.RequestAborted);
             if (item is null)
             {
                 return NotFound();
@@ -110,7 +72,7 @@ public class RSSItemsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteRSSItem(int? id)
     {
-        var rssitem = await _context.RSSItems.FindAsync(id);
+        var rssitem = await _context.RSSItems.FirstOrDefaultAsync(i => i.Id == id && i.FeedId == null && i.UserId == UserId);
         if (rssitem == null)
         {
             return NotFound();
@@ -120,10 +82,5 @@ public class RSSItemsController : ControllerBase
         await _context.SaveChangesAsync();
 
         return NoContent();
-    }
-
-    private bool RSSItemExists(int? id)
-    {
-        return _context.RSSItems.Any(e => e.Id == id);
     }
 }

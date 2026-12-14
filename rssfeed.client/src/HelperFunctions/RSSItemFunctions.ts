@@ -1,6 +1,5 @@
 import { apiFetch } from "./Api.ts";
 import { useCallback } from "react";
-import type RSSItem from "../Interfaces/RSSItemInterface.ts";
 import type ISoloRSSItem from "../Interfaces/SoloRSSItemInterface.ts";
 
 export default function useRSSItemFunctions() {
@@ -46,24 +45,6 @@ export default function useRSSItemFunctions() {
     }
   }, []);
 
-  async function createRSSItem(rssItem: RSSItem) {
-    try {
-      const response = await apiFetch(`/api/rssitems`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(rssItem),
-      });
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      return response.json();
-    } catch (error) {
-      console.error("Error fetching feeds:", error);
-    }
-  }
-
   async function deleteRSSItem(id: string) {
     try {
       const response = await apiFetch(`/api/rssitems/${id}`, {
@@ -82,7 +63,6 @@ export default function useRSSItemFunctions() {
     getRSSItems,
     getRSSItemById,
     createSoloRSSItem,
-    createRSSItem,
     deleteRSSItem,
   };
 }

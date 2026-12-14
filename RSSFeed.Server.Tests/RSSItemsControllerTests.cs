@@ -13,6 +13,7 @@ public class RSSItemsControllerTests
     {"items":[{"id":"abc","snippet":{"title":"T","publishedAt":"2026-01-02T03:04:05Z",
       "thumbnails":{"high":{"url":"h"}}},"contentDetails":{"duration":"PT1M"}}]}
     """;
+    const string UserId = "user";
 
     static RSSItemsController Create(Data.AppDbContext db) =>
         new(db) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };

@@ -372,12 +372,18 @@ namespace RSSFeed.Server.Migrations
                     b.Property<int>("FeedId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserFeed");
+                    b.HasIndex("FeedId");
+
+                    b.HasIndex("UserId", "FeedId")
+                        .IsUnique();
+
+                    b.ToTable("UserFeeds");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -456,6 +462,21 @@ namespace RSSFeed.Server.Migrations
 
             modelBuilder.Entity("RSSFeed.Server.Models.Tag", b =>
                 {
+                    b.HasOne("RSSFeed.Server.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSSFeed.Server.Models.UserFeed", b =>
+                {
+                    b.HasOne("RSSFeed.Server.Models.Feed", null)
+                        .WithMany()
+                        .HasForeignKey("FeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("RSSFeed.Server.Data.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")

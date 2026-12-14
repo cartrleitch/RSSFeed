@@ -1,8 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
-using Microsoft.AspNetCore.Authorization;
+using RSSFeed.Server.Models;
+using System.Security.Claims;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -10,6 +11,8 @@ using Microsoft.AspNetCore.Authorization;
 public class UserFeedsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
     public UserFeedsController(AppDbContext context)
     {
         _context = context;
@@ -19,14 +22,14 @@ public class UserFeedsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<UserFeed>>> GetUserFeed()
     {
-        return await _context.UserFeed.ToListAsync();
+        return await _context.UserFeeds.ToListAsync();
     }
 
     // GET: api/UserFeed/5
     [HttpGet("{id}")]
     public async Task<ActionResult<UserFeed>> GetUserFeed(int id)
     {
-        var userfeed = await _context.UserFeed.FindAsync(id);
+        var userfeed = await _context.UserFeeds.FindAsync(id);
 
         if (userfeed == null)
         {
@@ -34,6 +37,20 @@ public class UserFeedsController : ControllerBase
         }
 
         return userfeed;
+    }
+
+    // GET: api/UserFeed/user
+    [HttpGet("user")]
+    public async Task<ActionResult<IEnumerable<UserFeed>>> GetUserFeedsByUserId()
+    {
+        var userFeeds = await _context.UserFeeds.Where(uf => uf.UserId == UserId).ToListAsync();
+
+        if (userFeeds == null || userFeeds.Count == 0)
+        {
+            return NotFound();
+        }
+
+        return userFeeds;
     }
 
     // PUT: api/UserFeed/5
@@ -72,7 +89,7 @@ public class UserFeedsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<UserFeed>> PostUserFeed(UserFeed userfeed)
     {
-        _context.UserFeed.Add(userfeed);
+        _context.UserFeeds.Add(userfeed);
         await _context.SaveChangesAsync();
 
         return CreatedAtAction("GetUserFeed", new { id = userfeed.Id }, userfeed);
@@ -82,13 +99,13 @@ public class UserFeedsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteUserFeed(int? id)
     {
-        var userfeed = await _context.UserFeed.FindAsync(id);
+        var userfeed = await _context.UserFeeds.FindAsync(id);
         if (userfeed == null)
         {
             return NotFound();
         }
 
-        _context.UserFeed.Remove(userfeed);
+        _context.UserFeeds.Remove(userfeed);
         await _context.SaveChangesAsync();
 
         return NoContent();
@@ -96,6 +113,6 @@ public class UserFeedsController : ControllerBase
 
     private bool UserFeedExists(int? id)
     {
-        return _context.UserFeed.Any(e => e.Id == id);
+        return _context.UserFeeds.Any(e => e.Id == id);
     }
 }

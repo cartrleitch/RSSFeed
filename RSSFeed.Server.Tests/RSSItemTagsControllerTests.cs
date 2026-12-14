@@ -24,7 +24,7 @@ public class RSSItemTagsControllerTests
     public async Task Delete_SoloItemWithOtherTags_RemovesOnlyTheTag()
     {
         await using var db = await TestHelpers.CreateDbContextAsync();
-        var other = new Tag { Name = "Other" };
+        var other = new Tag { Name = "Other", UserId = "User" };
         db.Tags.Add(other); await db.SaveChangesAsync();
         var item = await TestHelpers.AddItemAsync(db, "solo");
         var saved = await TestHelpers.AddItemTagAsync(db, item.Id, 1);

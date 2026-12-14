@@ -9,7 +9,7 @@ public class TagsControllerTests
 {
     static async Task<Tag> AddTagAsync(AppDbContext db, string name)
     {
-        var tag = new Tag { Name = name };
+        var tag = new Tag { Name = name, UserId = "User" };
         db.Tags.Add(tag); await db.SaveChangesAsync();
         return tag;
     }

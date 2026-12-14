@@ -18,6 +18,14 @@ namespace RSSFeed.Server.Migrations
                 name: "IX_RSSItems_FeedGuid",
                 table: "RSSItems");
 
+            migrationBuilder.AlterColumn<string>(
+                name: "UserId",
+                table: "UserFeed",
+                type: "text",
+                nullable: false,
+                oldClrType: typeof(int),
+                oldType: "integer");
+
             migrationBuilder.CreateIndex(
                 name: "IX_Tags_UserId_Name",
                 table: "Tags",
@@ -66,6 +74,14 @@ namespace RSSFeed.Server.Migrations
             migrationBuilder.DropIndex(
                 name: "IX_RSSItems_UserId_FeedGuid",
                 table: "RSSItems");
+
+            migrationBuilder.AlterColumn<int>(
+                name: "UserId",
+                table: "UserFeed",
+                type: "integer",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "text");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Tags_Name",

@@ -12,7 +12,7 @@ using RSSFeed.Server.Data;
 namespace RSSFeed.Server.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214071048_EvenMoreAuthStuff")]
+    [Migration("20261214173218_EvenMoreAuthStuff")]
     partial class EvenMoreAuthStuff
     {
         /// <inheritdoc />
@@ -375,8 +375,9 @@ namespace RSSFeed.Server.Migrations
                     b.Property<int>("FeedId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
 using Microsoft.AspNetCore.Authorization;
-using Org.BouncyCastle.Security;
 using System.Security.Claims;
 
 [Route("api/[controller]")]
@@ -23,6 +22,11 @@ public class TagsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Tag>>> GetTag()
     {
+        if (!await MyTags.AnyAsync(t => t.Name == "Saved"))
+        {
+            _context.Tags.Add(new Tag { Name = "Saved", UserId = UserId });
+            await _context.SaveChangesAsync();
+        }
         return await MyTags.ToListAsync();
     }
 
@@ -45,28 +49,29 @@ public class TagsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> PutTag(int? id, Tag tag)
     {
-        if (id != tag.Id)
+       if (id != tag.Id)
         {
             return BadRequest();
         }
 
-        _context.Entry(tag).State = EntityState.Modified;
+       var name = tag.Name?.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            return BadRequest("Tag name cannot be empty.");
+        }
 
-        try
+        var existingTag = await MyTags.FirstOrDefaultAsync(t => t.Id == tag.Id);
+        if (existingTag == null)
         {
-            await _context.SaveChangesAsync();
+            return NotFound();
         }
-        catch (DbUpdateConcurrencyException)
+        if (await MyTags.AnyAsync(t => t.Name.ToLower() == name.ToLower() && t.Id != tag.Id))
         {
-            if (!TagExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+            return Conflict("A tag with the same name already exists.");
         }
+
+        existingTag.Name = name;
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
@@ -134,10 +139,5 @@ public class TagsController : ControllerBase
         await transaction.CommitAsync();
 
         return NoContent();
-    }
-
-    private bool TagExists(int? id)
-    {
-        return _context.Tags.Any(e => e.Id == id);
     }
 }

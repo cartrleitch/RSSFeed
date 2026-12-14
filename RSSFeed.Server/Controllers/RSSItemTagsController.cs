@@ -14,7 +14,9 @@ public class RSSItemTagsController : ControllerBase
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private IQueryable<Tag> MyTags => _context.Tags.Where(t => t.UserId == UserId);
     private IQueryable<RSSItemTag> MyLinks => _context.RSSItemTags.Where(t => _context.Tags.Any(tag => tag.Id == t.TagId && tag.UserId == UserId));
-    private IQueryable<RSSItem> VisibleItems => _context.RSSItems.Where(i => i.FeedId != null || i.UserId == UserId);
+    private IQueryable<RSSItem> VisibleItems => _context.RSSItems.Where(i => 
+    (i.FeedId != null && _context.UserFeeds.Any(uf => uf.FeedId == i.FeedId && uf.UserId == UserId))
+    || (i.FeedId == null && i.UserId == UserId));
     public RSSItemTagsController(AppDbContext context)
     {
         _context = context;
@@ -143,10 +145,5 @@ public class RSSItemTagsController : ControllerBase
         await transaction.CommitAsync();
 
         return NoContent();
-    }
-
-    private bool RSSItemTagExists(int? id)
-    {
-        return _context.RSSItemTags.Any(e => e.Id == id);
     }
 }

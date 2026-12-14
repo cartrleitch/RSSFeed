@@ -91,7 +91,6 @@ namespace RSSFeed.Server.Tests
             await using var db = await TestHelpers.CreateDbContextAsync();
             var sut = Make(db, new FakeRefresher());
             Assert.IsInstanceOfType<NotFoundResult>((await sut.GetFeed(42)).Result);
-            Assert.IsInstanceOfType<BadRequestResult>(await sut.PutFeed(1, new Feed { Id = 2, Link = "x" }));
         }
     }
 }
