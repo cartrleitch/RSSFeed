@@ -1,13 +1,20 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Models;
+using System.Security.Claims;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class RSSItemTagsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    private IQueryable<Tag> MyTags => _context.Tags.Where(t => t.UserId == UserId);
+    private IQueryable<RSSItemTag> MyLinks => _context.RSSItemTags.Where(t => _context.Tags.Any(tag => tag.Id == t.TagId && tag.UserId == UserId));
+    private IQueryable<RSSItem> VisibleItems => _context.RSSItems.Where(i => i.FeedId != null || i.UserId == UserId);
     public RSSItemTagsController(AppDbContext context)
     {
         _context = context;
@@ -17,14 +24,14 @@ public class RSSItemTagsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RSSItemTag>>> GetRSSItemTag()
     {
-        return await _context.RSSItemTags.ToListAsync();
+        return await MyLinks.ToListAsync();
     }
 
     // GET: api/RSSItemTag/5
     [HttpGet("{id}")]
     public async Task<ActionResult<RSSItemTag>> GetRSSItemTag(int id)
     {
-        var rssitemtag = await _context.RSSItemTags.FindAsync(id);
+        var rssitemtag = await MyLinks.FirstOrDefaultAsync(t => t.Id == id);
 
         if (rssitemtag == null)
         {
@@ -38,7 +45,7 @@ public class RSSItemTagsController : ControllerBase
     [HttpGet("rssitem/{rssItemId}")]
     public async Task<ActionResult<IEnumerable<RSSItemTag>>> GetRSSItemTagsByRSSItemId(int rssItemId)
     {
-        var rssItemTags = await _context.RSSItemTags.Where(t => t.RSSItemId == rssItemId).ToListAsync();
+        var rssItemTags = await MyLinks.Where(t => t.RSSItemId == rssItemId).ToListAsync();
 
         if (rssItemTags == null || rssItemTags.Count == 0)
         {
@@ -52,7 +59,7 @@ public class RSSItemTagsController : ControllerBase
     [HttpGet("tag/{tagId}")]
     public async Task<ActionResult<IEnumerable<RSSItemTag>>> GetRSSItemTagsByTagId(int tagId)
     {
-        var rssItemTags = await _context.RSSItemTags.Where(t => t.TagId == tagId).ToListAsync();
+        var rssItemTags = await MyLinks.Where(t => t.TagId == tagId).ToListAsync();
         if (rssItemTags == null || rssItemTags.Count == 0)
         {
             return NotFound();
@@ -64,42 +71,11 @@ public class RSSItemTagsController : ControllerBase
     [HttpGet("tag/{tagId}/rssitems")]
     public async Task<ActionResult<IEnumerable<RSSItem>>> GetRSSItemsByTagId(int tagId)
     {
-        return await _context.RSSItemTags
+        return await MyLinks
         .Where(t => t.TagId == tagId)
-        .Join(_context.RSSItems, t => t.RSSItemId, i => i.Id, (t, i) => i)
+        .Join(VisibleItems, t => t.RSSItemId, i => i.Id, (t, i) => i)
         .OrderByDescending(i => i.PubDate)
         .ToListAsync();
-    }
-
-    // PUT: api/RSSItemTag/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutRSSItemTag(int? id, RSSItemTag rssitemtag)
-    {
-        if (id != rssitemtag.Id)
-        {
-            return BadRequest();
-        }
-
-        _context.Entry(rssitemtag).State = EntityState.Modified;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!RSSItemTagExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
     }
 
     // POST: api/RSSItemTag
@@ -107,6 +83,11 @@ public class RSSItemTagsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<RSSItemTag>> PostRSSItemTag(RSSItemTag rssitemtag)
     {
+        if (!await MyTags.AnyAsync(t => t.Id == rssitemtag.TagId) || !await VisibleItems.AnyAsync(i => i.Id == rssitemtag.RSSItemId))
+        {
+            return NotFound();
+        }
+
         var existingRSSItemTag = await _context.RSSItemTags
             .FirstOrDefaultAsync(t => t.RSSItemId == rssitemtag.RSSItemId && t.TagId == rssitemtag.TagId);
 
@@ -131,7 +112,7 @@ public class RSSItemTagsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteRSSItemTag(int? id)
     {
-        var rssitemtag = await _context.RSSItemTags.FindAsync(id);
+        var rssitemtag = await MyLinks.FirstOrDefaultAsync(t => t.Id == id);
         if (rssitemtag == null)
         {
             return NotFound();

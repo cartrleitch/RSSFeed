@@ -2,12 +2,18 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
+using Microsoft.AspNetCore.Authorization;
+using Org.BouncyCastle.Security;
+using System.Security.Claims;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class TagsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    private IQueryable<Tag> MyTags => _context.Tags.Where(t => t.UserId == UserId);
     public TagsController(AppDbContext context)
     {
         _context = context;
@@ -17,14 +23,14 @@ public class TagsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Tag>>> GetTag()
     {
-        return await _context.Tags.ToListAsync();
+        return await MyTags.ToListAsync();
     }
 
     // GET: api/tags/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Tag>> GetTag(int id)
     {
-        var tag = await _context.Tags.FindAsync(id);
+        var tag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
 
         if (tag == null)
         {
@@ -76,13 +82,13 @@ public class TagsController : ControllerBase
             return BadRequest("Tag name cannot be empty.");
         }
 
-        var existingTag = await _context.Tags.FirstOrDefaultAsync(t => t.Name.ToLower() == name.ToLower());
+        var existingTag = await MyTags.FirstOrDefaultAsync(t => t.Name.ToLower() == name.ToLower());
         if (existingTag != null)
         {
             return existingTag;
         }
 
-        var newTag = new Tag { Name = name };
+        var newTag = new Tag { Name = name, UserId = UserId };
 
         _context.Tags.Add(newTag);
         await _context.SaveChangesAsync();
@@ -94,7 +100,7 @@ public class TagsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTag(int? id)
     {
-        var tag = await _context.Tags.FindAsync(id);
+        var tag = await MyTags.FirstOrDefaultAsync(t => t.Id == id);
         if (tag == null)
         {
             return NotFound();
@@ -108,6 +114,7 @@ public class TagsController : ControllerBase
             SELECT * FROM "RSSItems"
             WHERE "FeedId" IS NULL
               AND "Id" IN (SELECT "RSSItemId" FROM "RSSItemTags" WHERE "TagId" = {tag.Id})
+              AND "UserId" = {UserId}
             FOR UPDATE
             """)
         : _context.RSSItems.Where(item => item.FeedId == null && _context.RSSItemTags.Any(t => t.RSSItemId == item.Id && t.TagId == tag.Id));

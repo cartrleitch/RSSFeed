@@ -1,11 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using RSSFeed.Server.Models;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Models;
 using RSSFeed.Server.Services;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class RSSItemsController : ControllerBase
 {
     private readonly AppDbContext _context;

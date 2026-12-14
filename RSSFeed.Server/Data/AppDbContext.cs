@@ -6,6 +6,7 @@ namespace RSSFeed.Server.Data;
 
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
+    public DbSet<RSSFeed.Server.Models.UserFeed> UserFeed { get; set; } = default!;
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
@@ -21,10 +22,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<RSSItem>().HasIndex(i => new { i.FeedId, i.FeedGuid }).IsUnique();
-        modelBuilder.Entity<RSSItem>().HasIndex(i => i.FeedGuid).IsUnique().HasFilter("\"FeedId\" IS NULL");
+        modelBuilder.Entity<RSSItem>().HasIndex(i => new { i.UserId, i.FeedGuid}).IsUnique().HasFilter("\"FeedId\" IS NULL");
+        modelBuilder.Entity<RSSItem>().HasOne<ApplicationUser>().WithMany()
+        .HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<Tag>().HasIndex(t => t.Name).IsUnique();
-        modelBuilder.Entity<Tag>().HasData(new Tag { Id = 1, Name = "Saved" });
+        modelBuilder.Entity<Tag>().HasOne<ApplicationUser>().WithMany()
+        .HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Tag>().HasIndex(t => new { t.UserId, t.Name }).IsUnique();
+        //modelBuilder.Entity<Tag>().HasData(new Tag { Id = 1, Name = "Saved", UserId = "system" });
 
         modelBuilder.Entity<RSSItemTag>(e =>
         {
