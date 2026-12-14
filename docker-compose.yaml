@@ -31,8 +31,9 @@ services:
       YouTube__ApiKey: ${YOUTUBE_API_KEY}
       Email__Host: ${EMAIL_HOST}
       Email__Port: "1025"
-      Email__Username: ${EMAIL_USERNAME}
-      Email__Password: ${EMAIL_PASSWORD}
+      Email__UseStartTls: ${EMAIL_USE_STARTTLS:-false}
+      Email__Username: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
       Email__FromAddress: ${EMAIL_FROM}
     ports:
       - "8080:8080"
