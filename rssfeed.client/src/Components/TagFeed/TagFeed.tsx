@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router";
 import RSSItemGrid from "../RSSItemGrid/RSSItemGrid";
+import AddRSSItem from "../AddRSSItem/AddRSSItem";
 import useTagFunctions from "../../HelperFunctions/TagFunctions";
 import useRSSItemTagFunctions from "../../HelperFunctions/RSSItemTagFunctions";
 import { useTags } from "../../TagsContext";
@@ -55,14 +56,17 @@ export default function TagFeed({ loadAll }: { loadAll: () => Promise<void> }) {
   return (
     <main className="app-main" aria-labelledby="tableLabel">
       <header className="page-header">
-        <h1 id="tableLabel" className="page-title">
-          {pageTitle}
-        </h1>
-        {selectedTag?.name != "Saved" && (
-          <button className="tag-delete" onClick={handleDeleteTag}>
-            Delete Group
-          </button>
-        )}
+        <div className="page-heading">
+          <h1 id="tableLabel" className="page-title">
+            {pageTitle}
+          </h1>
+          {selectedTag?.name != "Saved" && (
+            <button className="tag-delete" onClick={handleDeleteTag}>
+              Delete
+            </button>
+          )}
+        </div>
+        <AddRSSItem onAdded={loadAll} />
       </header>
       <RSSItemGrid rssItems={visibleItems} />
     </main>
