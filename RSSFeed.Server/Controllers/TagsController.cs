@@ -102,14 +102,17 @@ public class TagsController : ControllerBase
 
         // Lock solo items rows
         await using var transaction = await _context.Database.BeginTransactionAsync();
-        var soloItems = await _context.RSSItems
+
+        var soloItemsQuery = _context.Database.IsNpgsql() ? _context.RSSItems
         .FromSqlInterpolated($"""
             SELECT * FROM "RSSItems"
             WHERE "FeedId" IS NULL
               AND "Id" IN (SELECT "RSSItemId" FROM "RSSItemTags" WHERE "TagId" = {tag.Id})
             FOR UPDATE
             """)
-        .ToListAsync();
+        : _context.RSSItems.Where(item => item.FeedId == null && _context.RSSItemTags.Any(t => t.RSSItemId == item.Id && t.TagId == tag.Id));
+
+        var soloItems = await soloItemsQuery.ToListAsync();
 
         var soloItemIds = soloItems.Select(item => item.Id).ToList();
         var itemsWithOtherTags = await _context.RSSItemTags

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RSSFeed.Server.Data;
+using RSSFeed.Server.Models;
 using System.Net;
 
 namespace RSSFeed.Server.Tests
@@ -28,5 +29,21 @@ namespace RSSFeed.Server.Tests
         }
         public static HttpResponseMessage Ok(string body, string mediaType = "text/plain") =>
         new(HttpStatusCode.OK) { Content = new StringContent(body, System.Text.Encoding.UTF8, mediaType) };
+
+        public static async Task<RSSItem> AddItemAsync(AppDbContext db, string guid, int? feedId = null)
+        {
+            var item = new RSSItem { FeedGuid = guid, Title = guid, Link = $"https://e.com/{guid}", FeedId = feedId };
+            db.RSSItems.Add(item);
+            await db.SaveChangesAsync();
+            return item;
+        }
+
+        public static async Task<RSSItemTag> AddItemTagAsync(AppDbContext db, int itemId, int tagId)
+        {
+            var link = new RSSItemTag { RSSItemId = itemId, TagId = tagId };
+            db.RSSItemTags.Add(link);
+            await db.SaveChangesAsync();
+            return link;
+        }
     }
 }
