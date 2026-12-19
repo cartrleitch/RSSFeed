@@ -1,4 +1,4 @@
-# RSSFeed ![Workflow Status](https://github.com/cartrleitch/RSSFeed/actions/workflows/ci.yml/badge.svg)
+# RSSFeed ![Workflow Status](https://github.com/cartrleitch/RSSFeed/actions/workflows/ci.yml/badge.svg)  ![Workflow Status](https://github.com/cartrleitch/RSSFeed/actions/workflows/cd.yml/badge.svg)
 RSS feed and YouTube client for storing, displaying, and managing RSS feeds and followed YouTube channels. 
 
 ## Features
