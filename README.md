@@ -64,9 +64,9 @@ RSSFeed/
 ├── .github/  
 │   ├── workflows/  
 │   │   ├── ci.yml  
-│   │   └── cd.yml
+│   │   └── cd.yml  
 |  
-├── rssfeed.client/  
+├── rssfeed.client/    
 │   ├── src/  
 │   │   ├── Components/  
 │   │   ├── HelperFunctions/  
@@ -85,7 +85,7 @@ RSSFeed/
 │   └── Program.cs  
 │  
 ├── RSSFeed.Server.Tests/  
-|
+|  
 ├── docs/  
 │   └── images/  
 │  
