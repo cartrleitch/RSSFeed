@@ -94,8 +94,8 @@ RSSFeed/
 ## Testing
 
 ### Run tests
-At root run:
-dotnet test RSSFeed.Server.Tests
+At root run:   
+dotnet test RSSFeed.Server.Tests   
 
 ## Screenshots
 
