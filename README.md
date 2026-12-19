@@ -56,24 +56,23 @@ cd RSSFeed
 
 ### 3. Docker compose up
 At root run:
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d –build
-
-Show logs:
-docker compose logs -f cloudflared
-Docker compose logs -f server
+docker compose up --build
 
 ## Project Structure
-ProgressTracker/  
+RSSFeed/  
 │  
-├── progresstracker.client/  
+├── rssfeed.client/  
 │   ├── src/  
-│   │   ├── App/  
-│   │   ├── services/  
-│   │   ├── styles/  
+│   │   ├── Components/  
+│   │   ├── HelperFunctions/  
+│   │   ├── Interfaces/  
+│   │   ├── TagsContext.ts  
+│   │   ├── AuthContext.ts  
+│   │   ├── AuthProvider.tsx  
 │   │   └── App.tsx  
 │   └── package.json  
 │  
-├── progresstracker.server/  
+├── rssfeed.server/  
 │   ├── Controllers/  
 │   ├── Models/  
 │   ├── Services/  
