@@ -55,7 +55,7 @@ cd RSSFeed
 
 
 ### 3. Docker compose up
-At root run:
+At root run:  
 docker compose up --build
 
 ## Project Structure
