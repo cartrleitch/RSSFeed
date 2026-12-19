@@ -61,6 +61,11 @@ docker compose up --build
 ## Project Structure
 RSSFeed/  
 │  
+├── .github/  
+│   ├── workflows/  
+│   │   ├── ci.yml  
+│   │   └── cd.yml
+|  
 ├── rssfeed.client/  
 │   ├── src/  
 │   │   ├── Components/  
