@@ -72,13 +72,15 @@ RSSFeed/
 │   │   └── App.tsx  
 │   └── package.json  
 │  
-├── rssfeed.server/  
+├── RSSFeed.Server/  
 │   ├── Controllers/  
 │   ├── Models/  
 │   ├── Services/  
 │   ├── Data/  
 │   └── Program.cs  
 │  
+├── RSSFeed.Server.Tests/  
+|
 ├── docs/  
 │   └── images/  
 │  
