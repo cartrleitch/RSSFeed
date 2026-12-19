@@ -91,6 +91,12 @@ RSSFeed/
 │  
 └── README.md  
 
+## Testing
+
+### Run tests
+At root run:
+dotnet test RSSFeed.Server.Tests
+
 ## Screenshots
 
 ### Comings soon
