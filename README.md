@@ -99,7 +99,7 @@ dotnet test RSSFeed.Server.Tests
 
 ## Screenshots
 
-### Comings soon
+### Coming soon
 
 ## Planned Features
 
