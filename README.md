@@ -65,7 +65,7 @@ RSSFeed/
 │   ├── workflows/  
 │   │   ├── ci.yml  
 │   │   └── cd.yml  
-|  
+│  
 ├── rssfeed.client/    
 │   ├── src/  
 │   │   ├── Components/  
