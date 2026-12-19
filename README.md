@@ -93,20 +93,13 @@ RSSFeed/
 
 ## Screenshots
 
-### Dashboard
-![Dashboard](docs/images/pt_dashboard.png)
-
-### Calendar
-![Calendar](docs/images/pt_calendar.png)
-
-### Add Goal Item
-![Add](docs/images/pt_add.png)
-
-### Mobile Compatibility
-![Mobile](docs/images/pt_mobile.png)
+### Comings soon
 
 ## Planned Features
 
-- Notification as reminders to complete goals or submit status
-- Badges and achievements for certain accomplishments
+- Light and dark mode styling
+- Better styling for mobile compatibility
 - Better account management support
+- Click to view more info about items
+- Able to mark RSS items as viewed/read
+- Ability to reorder group items
